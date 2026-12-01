@@ -4,7 +4,7 @@ The real script and fetch_sde.py are copied into a temp dir with a generated
 run-conversion.cfg pointing everything (SDE dir, output, web root, venv) inside
 it and at a local fake of the SDE API. Everything with side effects is a stub
 that records how it was called: Load.py, export_csv.py, cleanup_builds.py and
-sde_changes.py next to the script, and mysql, mysqldump, pg_dump, docker and
+sde_changes.py and check_relationships.py next to the script, and mysql, mysqldump, pg_dump, docker and
 curl on PATH. Nothing touches a real database, the real web root or Discord.
 """
 import json
@@ -34,6 +34,10 @@ if name == 'Load.py':
         open({sqlite!r}, 'w').write('db')
 elif name == 'sde_changes.py':
     print('Build changes summary')
+elif name == 'check_relationships.py':
+    if os.path.exists({stale!r}):
+        print('path gone from the source: types.groupID')
+        sys.exit(1)
 elif name == 'mysql':
     if '-N' in args:
         print('invTypes'); print('invGroups')
@@ -67,13 +71,15 @@ class Sandbox:
         self.log = root / 'calls.jsonl'
         self.payloads = root / 'discord.jsonl'
         self.fail_flag = root / 'FAIL_LOAD'
+        self.stale_flag = root / 'STALE_RELATIONSHIPS'
         for d in (self.app, self.bin, self.files, self.web, root / 'out', root / 'venv' / 'bin'):
             d.mkdir(parents=True)
         for f in ('run-conversion.sh', 'fetch_sde.py', 'discord-notification.json'):
             shutil.copy(os.path.join(REPO, f), self.app / f)
         stub = STUB.format(python=sys.executable, log=str(self.log), fail=str(self.fail_flag),
-                           sqlite=str(root / 'eve.db'), payloads=str(self.payloads))
-        for name in ('Load.py', 'export_csv.py', 'cleanup_builds.py', 'sde_changes.py'):
+                           sqlite=str(root / 'eve.db'), payloads=str(self.payloads),
+                           stale=str(self.stale_flag))
+        for name in ('Load.py', 'export_csv.py', 'cleanup_builds.py', 'sde_changes.py', 'check_relationships.py'):
             (self.app / name).write_text(stub)
         for name in ('mysql', 'mysqldump', 'pg_dump', 'docker', 'curl'):
             (self.bin / name).write_text(stub)
@@ -402,3 +408,25 @@ def test_discord_comment_still_comes_after_the_diff_link(published):
     _, _, [payload] = published.run('--comment', 'hello')
     names = [f['name'] for f in payload['embeds'][0]['fields']]
     assert names[-2:] == ['File diff', 'Note'] and fields(payload)['Note'] == 'hello'
+
+
+def test_relationships_are_checked_against_each_fetch(box):
+    r, calls, _ = box.run()
+    [check] = called(calls, 'check_relationships.py')
+    assert check['args'] == [str(box.files)]
+    assert calls.index(check) < calls.index(called(calls, 'Load.py')[0])
+    assert 'WARNING' not in r.stdout
+
+
+def test_stale_relationships_warn_but_still_publish(box):
+    box.stale_flag.touch()
+    r, calls, discord = box.run()
+    assert 'WARNING: source_relationships.yaml is out of date' in r.stdout
+    assert 'path gone from the source: types.groupID' in r.stdout
+    assert len(called(calls, 'Load.py')) == len(TARGETS) and len(discord) == 1
+
+
+def test_preview_checks_relationships_against_the_preview_files(box):
+    r, calls, _ = box.run('--preview', box.api.index_url)
+    [check] = called(calls, 'check_relationships.py')
+    assert check['args'] == [f'{box.files}-preview']

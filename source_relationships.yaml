@@ -1,0 +1,674 @@
+# How the SDE JSONL source files (sde.evetech.net) link to each other.
+#
+# Each top-level entry is a file (<name>.jsonl):
+#   key       - the record's primary key field (always the first field)
+#   key_ref   - the key is also another file's ID (a 1:1 extension of that file)
+#   links     - field path -> target "<file>.<key field>"
+#   not_links - fields that look like IDs but have nothing to link to
+# Paths: "a.b" is field b inside object a; "a[]" means each element of list a.
+# A link written as {ref: [...]} may point at any of the listed targets; "note" explains anything surprising.
+#
+# Checked against build 3766037: every link resolves, apart from a few dangling IDs in CCP's own data
+# (e.g. ~20 blueprint products and 10 types.factionID values that exist in no file).
+# The SQL equivalent lives in tableloader/tables.py as Column(..., info={'ref': ...}).
+
+accountingEntryTypes:
+  key: accountingEntryTypeID
+agentsInSpace:
+  key: agentID
+  links:
+    solarSystemID: mapSolarSystems.solarSystemID
+    typeID: types.typeID
+  not_links:
+    dungeonID: does not match dungeons.jsonl (different ID space)
+    spawnPointID: no source file
+agentTypes:
+  key: agentTypeID
+ancestries:
+  key: ancestryID
+  links:
+    bloodlineID: bloodlines.bloodlineID
+    iconID: icons.iconID
+appliedProximityEffects:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    dbuffs[].dbuffID: dbuffCollections.dbuffCollectionID
+archetypes:
+  key: archetypeID
+bloodlines:
+  key: bloodlineID
+  links:
+    corporationID: npcCorporations.corporationID
+    iconID: icons.iconID
+    raceID: races.raceID
+blueprints:
+  key: blueprintTypeID
+  key_ref: types.typeID
+  links:
+    activities.copying.materials[].typeID: types.typeID
+    activities.copying.skills[].typeID: types.typeID
+    activities.invention.materials[].typeID: types.typeID
+    activities.invention.products[].typeID: types.typeID
+    activities.invention.skills[].typeID: types.typeID
+    activities.manufacturing.materials[].typeID: types.typeID
+    activities.manufacturing.products[].typeID: types.typeID
+    activities.manufacturing.skills[].typeID: types.typeID
+    activities.reaction.materials[].typeID: types.typeID
+    activities.reaction.products[].typeID: types.typeID
+    activities.reaction.skills[].typeID: types.typeID
+    activities.research_material.materials[].typeID: types.typeID
+    activities.research_material.skills[].typeID: types.typeID
+    activities.research_time.materials[].typeID: types.typeID
+    activities.research_time.skills[].typeID: types.typeID
+categories:
+  key: categoryID
+  links:
+    iconID: icons.iconID
+certificates:
+  key: certificateID
+  links:
+    groupID:
+      ref: groups.groupID
+      note: the skill group
+    recommendedFor[]: types.typeID
+    skillTypes[].typeID: types.typeID
+characterAttributes:
+  key: attributeID
+  links:
+    iconID: icons.iconID
+characterTitles:
+  key: titleID
+cloneGrades:
+  key: cloneGradeID
+  links:
+    skills[].typeID: types.typeID
+compressibleTypes:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    compressedTypeID: types.typeID
+contrabandTypes:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    factions[].factionID: factions.factionID
+controlTowerResources:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    resources[].factionID: factions.factionID
+    resources[].resourceTypeID: types.typeID
+corporationActivities:
+  key: activityID
+corporationRoleGroups:
+  key: roleGroupID
+corporationRoles:
+  key: roleID
+  links:
+    roleGroupIDs[]: corporationRoleGroups.roleGroupID
+dbuffCollections:
+  key: dbuffCollectionID
+  links:
+    itemModifiers[].dogmaAttributeID: dogmaAttributes.attributeID
+    locationGroupModifiers[].dogmaAttributeID: dogmaAttributes.attributeID
+    locationGroupModifiers[].groupID: groups.groupID
+    locationModifiers[].dogmaAttributeID: dogmaAttributes.attributeID
+    locationRequiredSkillModifiers[].dogmaAttributeID: dogmaAttributes.attributeID
+    locationRequiredSkillModifiers[].skillID: types.typeID
+dogmaAttributeCategories:
+  key: categoryID
+dogmaAttributes:
+  key: attributeID
+  links:
+    attributeCategoryID: dogmaAttributeCategories.categoryID
+    chargeRechargeTimeID: dogmaAttributes.attributeID
+    iconID: icons.iconID
+    maxAttributeID: dogmaAttributes.attributeID
+    minAttributeID: dogmaAttributes.attributeID
+    unitID: dogmaUnits.unitID
+dogmaEffects:
+  key: effectID
+  links:
+    dischargeAttributeID: dogmaAttributes.attributeID
+    durationAttributeID: dogmaAttributes.attributeID
+    falloffAttributeID: dogmaAttributes.attributeID
+    fittingUsageChanceAttributeID: dogmaAttributes.attributeID
+    iconID: icons.iconID
+    modifierInfo[].effectID: dogmaEffects.effectID
+    modifierInfo[].groupID: groups.groupID
+    modifierInfo[].modifiedAttributeID: dogmaAttributes.attributeID
+    modifierInfo[].modifyingAttributeID: dogmaAttributes.attributeID
+    modifierInfo[].skillTypeID: types.typeID
+    npcActivationChanceAttributeID: dogmaAttributes.attributeID
+    npcUsageChanceAttributeID: dogmaAttributes.attributeID
+    rangeAttributeID: dogmaAttributes.attributeID
+    resistanceAttributeID: dogmaAttributes.attributeID
+    trackingSpeedAttributeID: dogmaAttributes.attributeID
+  not_links:
+    effectCategoryID: enum, no source file
+dogmaUnits:
+  key: unitID
+dungeons:
+  key: dungeonID
+  links:
+    allowedShipsList[]:
+      ref: typeLists.typeListID
+      note: typeListIDs, not typeIDs
+    archetypeID: archetypes.archetypeID
+    factionID: factions.factionID
+dynamicItemAttributes:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    attributeIDs[].attributeID: dogmaAttributes.attributeID
+    inputOutputMapping[].applicableTypes[]: types.typeID
+    inputOutputMapping[].resultingType: types.typeID
+epicArcs:
+  key: epicArcID
+  links:
+    factionID: factions.factionID
+    iconID: icons.iconID
+    missions[].agentID: npcCharacters.characterID
+    missions[].failMissionID: missions.missionID
+    missions[].missionID: missions.missionID
+    missions[].nextMissions[]: missions.missionID
+expertSystems:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    associatedShipTypes[]: types.typeID
+    skillsGranted[].typeID: types.typeID
+factions:
+  key: factionID
+  links:
+    corporationID: npcCorporations.corporationID
+    iconID: icons.iconID
+    memberRaces[]: races.raceID
+    militiaCorporationID: npcCorporations.corporationID
+    solarSystemID: mapSolarSystems.solarSystemID
+fighterAbilities:
+  key: fighterAbilityID
+  links:
+    iconID: icons.iconID
+    turretGraphicID: graphics.graphicID
+fighterAbilitiesByType:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    abilitySlot0.abilityID: fighterAbilities.fighterAbilityID
+    abilitySlot1.abilityID: fighterAbilities.fighterAbilityID
+    abilitySlot2.abilityID: fighterAbilities.fighterAbilityID
+freelanceJobSchemas:
+  key: major
+graphicMaterialSets:
+  key: materialSetID
+graphics:
+  key: graphicID
+  links:
+    sofMaterialSetID: graphicMaterialSets.materialSetID
+groups:
+  key: groupID
+  links:
+    categoryID: categories.categoryID
+    iconID: icons.iconID
+icons:
+  key: iconID
+industryActivities:
+  key: activityID
+industryAssemblyLines:
+  key: assemblyLineID
+  links:
+    activityID: industryActivities.activityID
+    detailsPerCategory[].categoryID: categories.categoryID
+    detailsPerGroup[].groupID: groups.groupID
+    detailsPerTypeList[].typeListID: typeLists.typeListID
+industryInstallationTypes:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    assemblyLines[].assemblyLineID: industryAssemblyLines.assemblyLineID
+industryModifierSources:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    copying.cost[].dogmaAttributeID: dogmaAttributes.attributeID
+    copying.time[].dogmaAttributeID: dogmaAttributes.attributeID
+    invention.cost[].dogmaAttributeID: dogmaAttributes.attributeID
+    invention.time[].dogmaAttributeID: dogmaAttributes.attributeID
+    manufacturing.cost[].dogmaAttributeID: dogmaAttributes.attributeID
+    manufacturing.material[].dogmaAttributeID: dogmaAttributes.attributeID
+    manufacturing.material[].filterID: industryTargetFilters.targetFilterID
+    manufacturing.time[].dogmaAttributeID: dogmaAttributes.attributeID
+    manufacturing.time[].filterID: industryTargetFilters.targetFilterID
+    reaction.material[].dogmaAttributeID: dogmaAttributes.attributeID
+    reaction.material[].filterID: industryTargetFilters.targetFilterID
+    reaction.time[].dogmaAttributeID: dogmaAttributes.attributeID
+    reaction.time[].filterID: industryTargetFilters.targetFilterID
+    researchMaterial.cost[].dogmaAttributeID: dogmaAttributes.attributeID
+    researchMaterial.time[].dogmaAttributeID: dogmaAttributes.attributeID
+    researchTime.cost[].dogmaAttributeID: dogmaAttributes.attributeID
+    researchTime.time[].dogmaAttributeID: dogmaAttributes.attributeID
+industryTargetFilters:
+  key: targetFilterID
+  links:
+    categoryIDs[]: categories.categoryID
+    groupIDs[]: groups.groupID
+landmarks:
+  key: landmarkID
+  links:
+    iconID: icons.iconID
+    locationID: mapSolarSystems.solarSystemID
+linkWithShip:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    dbuffs[].dbuffID: dbuffCollections.dbuffCollectionID
+    linkEffectGraphicIDOverride: graphics.graphicID
+    linkableShipTypeListID: typeLists.typeListID
+mapAsteroidBelts:
+  key: asteroidBeltID
+  links:
+    orbitID:
+      ref:
+      - mapStars.starID
+      - mapPlanets.planetID
+      - mapMoons.moonID
+      - mapAsteroidBelts.asteroidBeltID
+      - mapStargates.stargateID
+      - npcStations.stationID
+      - mapSecondarySuns.sunID
+      note: the celestial this one orbits
+    solarSystemID: mapSolarSystems.solarSystemID
+    typeID: types.typeID
+mapConstellations:
+  key: constellationID
+  links:
+    factionID: factions.factionID
+    regionID: mapRegions.regionID
+    solarSystemIDs[]: mapSolarSystems.solarSystemID
+  not_links:
+    wormholeClassID: no source file
+mapMoons:
+  key: moonID
+  links:
+    npcStationIDs[]: npcStations.stationID
+    orbitID:
+      ref:
+      - mapStars.starID
+      - mapPlanets.planetID
+      - mapMoons.moonID
+      - mapAsteroidBelts.asteroidBeltID
+      - mapStargates.stargateID
+      - npcStations.stationID
+      - mapSecondarySuns.sunID
+      note: the celestial this one orbits
+    solarSystemID: mapSolarSystems.solarSystemID
+    typeID: types.typeID
+mapPlanets:
+  key: planetID
+  links:
+    asteroidBeltIDs[]: mapAsteroidBelts.asteroidBeltID
+    moonIDs[]: mapMoons.moonID
+    npcStationIDs[]: npcStations.stationID
+    orbitID:
+      ref:
+      - mapStars.starID
+      - mapPlanets.planetID
+      - mapMoons.moonID
+      - mapAsteroidBelts.asteroidBeltID
+      - mapStargates.stargateID
+      - npcStations.stationID
+      - mapSecondarySuns.sunID
+      note: the celestial this one orbits
+    solarSystemID: mapSolarSystems.solarSystemID
+    typeID: types.typeID
+mapRegions:
+  key: regionID
+  links:
+    constellationIDs[]: mapConstellations.constellationID
+    factionID: factions.factionID
+  not_links:
+    wormholeClassID: no source file
+    nebulaID: no source file
+mapSecondarySuns:
+  key: sunID
+  links:
+    effectBeaconTypeID: types.typeID
+    solarSystemID: mapSolarSystems.solarSystemID
+    typeID: types.typeID
+mapSolarSystems:
+  key: solarSystemID
+  links:
+    constellationID: mapConstellations.constellationID
+    disallowedAnchorCategories[]: categories.categoryID
+    disallowedAnchorGroups[]: groups.groupID
+    factionID: factions.factionID
+    planetIDs[]: mapPlanets.planetID
+    regionID: mapRegions.regionID
+    starID: mapStars.starID
+    stargateIDs[]: mapStargates.stargateID
+  not_links:
+    wormholeClassID: no source file
+mapStargates:
+  key: stargateID
+  links:
+    destination.solarSystemID: mapSolarSystems.solarSystemID
+    destination.stargateID: mapStargates.stargateID
+    solarSystemID: mapSolarSystems.solarSystemID
+    typeID: types.typeID
+mapStars:
+  key: starID
+  links:
+    solarSystemID: mapSolarSystems.solarSystemID
+    typeID: types.typeID
+marketGroups:
+  key: marketGroupID
+  links:
+    iconID: icons.iconID
+    parentGroupID: marketGroups.marketGroupID
+masteries:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    levels[].certificateIDs[]: certificates.certificateID
+mercenaryTacticalOperations:
+  key: dungeonID
+  key_ref: dungeons.dungeonID
+metaGroups:
+  key: metaGroupID
+  links:
+    iconID: icons.iconID
+metenoxMoonDrill:
+  key: typeID
+  key_ref: types.typeID
+militaryCampaignObjectives:
+  key: objectiveID
+  links:
+    annotations.requiredEnlistmentWithFactionID: factions.factionID
+    issuer.corporationID: npcCorporations.corporationID
+    presentingCharacterID: npcCharacters.characterID
+    rewards.isk.issuer.corporationID: npcCorporations.corporationID
+    rewards.lp.issuer.corporationID: npcCorporations.corporationID
+    rewards.standing.issuer.factionID: factions.factionID
+militaryCampaigns:
+  key: campaignID
+  links:
+    annotations.mapFocusEntityID:
+      ref:
+      - mapSolarSystems.solarSystemID
+      - mapConstellations.constellationID
+      - mapRegions.regionID
+      note: map location the campaign UI focuses on
+    issuer.factionID: factions.factionID
+missions:
+  key: missionID
+  links:
+    agentTypeID: agentTypes.agentTypeID
+    corporationID: npcCorporations.corporationID
+    courierMission.objectiveTypeID: types.typeID
+    extraStandings[].factionID: factions.factionID
+    factionID: factions.factionID
+    initialAgentGiftTypeID: types.typeID
+    killMission.objectiveTypeID: types.typeID
+    missionRewards.bonusReward.rewardTypeID: types.typeID
+    missionRewards.reward.rewardTypeID: types.typeID
+  not_links:
+    killMission.dungeonID: does not match dungeons.jsonl (different ID space)
+notificationTypes:
+  key: notificationTypeID
+npcCharacters:
+  key: characterID
+  links:
+    agent.agentTypeID: agentTypes.agentTypeID
+    agent.divisionID: npcCorporationDivisions.divisionID
+    ancestryID: ancestries.ancestryID
+    bloodlineID: bloodlines.bloodlineID
+    corporationID: npcCorporations.corporationID
+    locationID: npcStations.stationID
+    raceID: races.raceID
+    schoolID: schools.schoolID
+    skills[].typeID: types.typeID
+  not_links:
+    careerID: no source file
+    specialityID: no source file
+npcCorporationDivisions:
+  key: divisionID
+npcCorporations:
+  key: corporationID
+  links:
+    allowedMemberRaces[]: races.raceID
+    ceoID: npcCharacters.characterID
+    corporationTrades[].typeID: types.typeID
+    divisions[].divisionID: npcCorporationDivisions.divisionID
+    divisions[].leaderID: npcCharacters.characterID
+    enemyID: npcCorporations.corporationID
+    exchangeRates[].corporationID: npcCorporations.corporationID
+    factionID: factions.factionID
+    friendID: npcCorporations.corporationID
+    iconID: icons.iconID
+    investors[].corporationID: npcCorporations.corporationID
+    mainActivityID: corporationActivities.activityID
+    raceID: races.raceID
+    secondaryActivityID: corporationActivities.activityID
+    solarSystemID: mapSolarSystems.solarSystemID
+    stationID: npcStations.stationID
+  not_links:
+    lpOfferTables[]: no source file
+npcStations:
+  key: stationID
+  links:
+    operationID: stationOperations.operationID
+    orbitID:
+      ref:
+      - mapStars.starID
+      - mapPlanets.planetID
+      - mapMoons.moonID
+      - mapAsteroidBelts.asteroidBeltID
+      - mapStargates.stargateID
+      - npcStations.stationID
+      - mapSecondarySuns.sunID
+      note: the celestial this one orbits
+    ownerID: npcCorporations.corporationID
+    solarSystemID: mapSolarSystems.solarSystemID
+    typeID: types.typeID
+planetResources:
+  key: celestialID
+  key_ref:
+    ref:
+    - mapStars.starID
+    - mapPlanets.planetID
+    - mapMoons.moonID
+    note: the planet/star/moon this applies to
+  links:
+    reagent.type_id: types.typeID
+planetSchematics:
+  key: schematicID
+  links:
+    pins[]: types.typeID
+    types[].typeID: types.typeID
+proximityTrap:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    dbuffs[].dbuffID: dbuffCollections.dbuffCollectionID
+    triggerFilterTypeListID: typeLists.typeListID
+races:
+  key: raceID
+  links:
+    iconID: icons.iconID
+    shipTypeID: types.typeID
+    skills[].typeID: types.typeID
+schoolMap:
+  key: schoolMapID
+  links:
+    schoolID: schools.schoolID
+    solarSystemID: mapSolarSystems.solarSystemID
+schools:
+  key: schoolID
+  links:
+    careerAgents[]: npcCharacters.characterID
+    corporationID: npcCorporations.corporationID
+    iconID: icons.iconID
+    raceID: races.raceID
+    startingStations[]: npcStations.stationID
+  not_links:
+    careerID: no source file
+shipTreeElements:
+  key: elementID
+shipTreeFactions:
+  key: factionID
+  key_ref: factions.factionID
+  links:
+    elements[].elementID: shipTreeElements.elementID
+shipTreeGroups:
+  key: groupID
+  links:
+    elements[].elementID: shipTreeElements.elementID
+    preReqSkills[].factionID: shipTreeFactions.factionID
+    preReqSkills[].skills[].skillTypeID: types.typeID
+skillPlans:
+  key: skillPlanID
+  links:
+    factionID: factions.factionID
+    milestones[].typeID: types.typeID
+    npcCorporationDivision: npcCorporationDivisions.divisionID
+    skillRequirements[].typeID: types.typeID
+  not_links:
+    careerPathID: no source file
+skinLicenses:
+  key: licenseTypeID
+  key_ref: types.typeID
+  links:
+    skinID: skins.skinID
+skinMaterials:
+  key: skinMaterialID
+  links:
+    materialSetID: graphicMaterialSets.materialSetID
+skinrComponentCategories:
+  key: categoryID
+skinrComponentPointValues:
+  key: categoryID
+  key_ref: skinrComponentCategories.categoryID
+  links:
+    rarities[].rarityID: skinrComponentRarities.rarityID
+skinrComponentRarities:
+  key: rarityID
+skinrComponents:
+  key: componentID
+  links:
+    associatedTypeIds[].typeID: types.typeID
+    category: skinrComponentCategories.categoryID
+    rarity: skinrComponentRarities.rarityID
+    sequenceBinder.itemTypeID: types.typeID
+skinrSlotCategories:
+  key: categoryID
+skinrSlotConfigurations:
+  key: id
+  links:
+    config[]: skinrSlots.slotID
+    ships[]: types.typeID
+skinrSlotNames:
+  key: id
+  key_ref: skinrSlots.slotID
+skinrSlots:
+  key: slotID
+  links:
+    allowedDesignComponentCategories[]: skinrComponentCategories.categoryID
+    category: skinrSlotCategories.categoryID
+skinrSlotsToMaterials:
+  key: factionID
+  key_ref: factions.factionID
+  links:
+    slots[].materialID: skinMaterials.skinMaterialID
+    slots[].slotID: skinrSlots.slotID
+skinrTierThresholds:
+  key: infoBubbleGroupID
+  key_ref: shipTreeGroups.groupID
+skins:
+  key: skinID
+  links:
+    skinMaterialID: skinMaterials.skinMaterialID
+    types[]: types.typeID
+sovereigntyUpgrades:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    fuel.type_id: types.typeID
+stationOperations:
+  key: operationID
+  links:
+    activityID: corporationActivities.activityID
+    services[]: stationServices.serviceID
+    stationTypes[].raceID: races.raceID
+    stationTypes[].typeID: types.typeID
+stationServices:
+  key: serviceID
+stationStandingsRestrictions:
+  key: id
+  key_ref: factions.factionID
+  links:
+    services[].serviceID: stationServices.serviceID
+systemDbuffEmitters:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    dbuffs[].dbuffCollectionID: dbuffCollections.dbuffCollectionID
+systemWideEffects:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    dbuffs[].dbuffID: dbuffCollections.dbuffCollectionID
+    eligibleTypeListID: typeLists.typeListID
+    environmentTypeID: types.typeID
+translationLanguages:
+  key: language
+typeBonus:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    iconID: icons.iconID
+    miscBonuses[].unitID: dogmaUnits.unitID
+    roleBonuses[].unitID: dogmaUnits.unitID
+    types[].bonuses[].unitID: dogmaUnits.unitID
+    types[].typeID: types.typeID
+typeDogma:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    dogmaAttributes[].attributeID: dogmaAttributes.attributeID
+    dogmaEffects[].effectID: dogmaEffects.effectID
+typeElements:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    elements[].elementID: shipTreeElements.elementID
+typeLists:
+  key: typeListID
+  links:
+    excludedCategoryIDs[]: categories.categoryID
+    excludedGroupIDs[]: groups.groupID
+    excludedTypeIDs[]: types.typeID
+    includedCategoryIDs[]: categories.categoryID
+    includedGroupIDs[]: groups.groupID
+    includedTypeIDs[]: types.typeID
+typeMaterials:
+  key: typeID
+  key_ref: types.typeID
+  links:
+    materials[].materialTypeID: types.typeID
+    randomizedMaterials[].materialTypeID: types.typeID
+types:
+  key: typeID
+  links:
+    factionID: factions.factionID
+    graphicID: graphics.graphicID
+    groupID: groups.groupID
+    iconID: icons.iconID
+    marketGroupID: marketGroups.marketGroupID
+    metaGroupID: metaGroups.metaGroupID
+    raceID: races.raceID
+    shipTreeGroupID: shipTreeGroups.groupID
+    variationParentTypeID: types.typeID
+  not_links:
+    soundID: no source file

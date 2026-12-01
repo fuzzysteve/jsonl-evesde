@@ -134,6 +134,17 @@ set_changed_files() {
     fi
 }
 
+# Check source_relationships.yaml against freshly fetched SDE files. A mismatch
+# (CCP renamed or added a field) only means the docs need updating, so warn
+# and carry on rather than block the publish.
+check_relationships() {
+    local out
+    if ! out=$(python3 "$SCRIPT_DIR/check_relationships.py" "$1" 2>&1); then
+        log "WARNING: source_relationships.yaml is out of date with the SDE:"
+        while IFS= read -r line; do log "  $line"; done <<< "$out"
+    fi
+}
+
 if [ -n "$PREVIEW_URL" ]; then
     # ---------------------------------------------------------------------------
     # Preview mode: separate extract dir, no git commit, always a full load
@@ -144,6 +155,7 @@ if [ -n "$PREVIEW_URL" ]; then
         exit 1
     fi
     log "Preview build: $LATEST_BUILD (extracted to $PREVIEW_SDE_DIR)"
+    check_relationships "$PREVIEW_SDE_DIR"
     export SDE_SOURCE_PATH="$PREVIEW_SDE_DIR/"
     unset SDE_CHANGED_FILES
     touch "$PREVIEW_DIRTY_FILE"
@@ -223,6 +235,7 @@ else
         python3 "$SCRIPT_DIR/fetch_sde.py" done "$SDE_DIR"
         exit 0
     fi
+    check_relationships "$SDE_DIR"
 fi
 
 if [ -z "$PREVIEW_URL" ] && [ -f "$PREVIEW_DIRTY_FILE" ]; then

@@ -27,29 +27,29 @@ def metadataCreator(schema):
 
 
     agtAgents =  Table('agtAgents', metadata,
-            Column('agentID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('divisionID', INTEGER()),
-            Column('corporationID', INTEGER(),index=True),
-            Column('locationID', INTEGER(),index=True),
+            Column('agentID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'npcCharacters.characterID'}),
+            Column('divisionID', INTEGER(), info={'ref': 'crpNPCDivisions.divisionID'}),
+            Column('corporationID', INTEGER(),index=True, info={'ref': 'crpNPCCorporations.corporationID'}),
+            Column('locationID', INTEGER(),index=True, info={'ref': 'staStations.stationID'}),
             Column('level', INTEGER()),
             Column('quality', INTEGER()),
-            Column('agentTypeID', INTEGER()),
+            Column('agentTypeID', INTEGER(), info={'ref': 'agtAgentTypes.agentTypeID'}),
             Column('isLocator', Boolean(name='aa_isloc')),
             schema=schema
     )
 
     agtAgentsInSpace =  Table('agtAgentsInSpace', metadata,
-            Column('agentID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('agentID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'agtAgents.agentID'}),
             Column('dungeonID', INTEGER()),
-            Column('solarSystemID', INTEGER(),index=True),
+            Column('solarSystemID', INTEGER(),index=True, info={'ref': 'mapSolarSystems.solarSystemID'}),
             Column('spawnPointID', INTEGER()),
-            Column('typeID', INTEGER()),
+            Column('typeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
             schema=schema
     )
 
     agtResearchAgents =  Table('agtResearchAgents', metadata,
-           Column('agentID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True),
+           Column('agentID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'npcCharacters.characterID'}),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True, info={'ref': 'invTypes.typeID'}),
             schema=schema
 
 
@@ -59,7 +59,7 @@ def metadataCreator(schema):
     certCerts =  Table('certCerts', metadata,
             Column('certID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('description',UnicodeText()),
-            Column('groupID', INTEGER()),
+            Column('groupID', INTEGER(), info={'ref': 'invGroups.groupID'}),
             Column('name', VARCHAR(length=255)),
             schema=schema
 
@@ -68,17 +68,17 @@ def metadataCreator(schema):
 
 
     certMasteries =  Table('certMasteries', metadata,
-            Column('typeID', INTEGER()),
+            Column('typeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
             Column('masteryLevel', INTEGER()),
-            Column('certID', INTEGER()),
+            Column('certID', INTEGER(), info={'ref': 'certCerts.certID'}),
             schema=schema
 
     )
 
 
     certSkills =  Table('certSkills', metadata,
-            Column('certID', INTEGER()),
-            Column('skillID', INTEGER(),index=True),
+            Column('certID', INTEGER(), info={'ref': 'certCerts.certID'}),
+            Column('skillID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
             Column('certLevelInt', INTEGER()),
             Column('skillLevel', INTEGER()),
             Column('certLevelText', VARCHAR(length=8)),
@@ -87,8 +87,8 @@ def metadataCreator(schema):
 
 
     certRecommendedTypes =  Table('certRecommendedTypes', metadata,
-            Column('certID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('certID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'certCerts.certID'}),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             schema=schema
 
 
@@ -98,14 +98,14 @@ def metadataCreator(schema):
     chrAncestries =  Table('chrAncestries', metadata,
             Column('ancestryID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('ancestryName', VARCHAR(length=100)),
-            Column('bloodlineID', INTEGER()),
+            Column('bloodlineID', INTEGER(), info={'ref': 'chrBloodlines.bloodlineID'}),
             Column('description', VARCHAR(length=1000)),
             Column('perception', INTEGER()),
             Column('willpower', INTEGER()),
             Column('charisma', INTEGER()),
             Column('memory', INTEGER()),
             Column('intelligence', INTEGER()),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('shortDescription', VARCHAR(length=500)),
             schema=schema
 
@@ -117,7 +117,7 @@ def metadataCreator(schema):
             Column('attributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('attributeName', VARCHAR(length=100)),
             Column('description', VARCHAR(length=1000)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('shortDescription', VARCHAR(length=500)),
             Column('notes', VARCHAR(length=500)),
             schema=schema
@@ -129,18 +129,18 @@ def metadataCreator(schema):
     chrBloodlines =  Table('chrBloodlines', metadata,
             Column('bloodlineID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('bloodlineName', VARCHAR(length=100)),
-            Column('raceID', INTEGER()),
+            Column('raceID', INTEGER(), info={'ref': 'chrRaces.raceID'}),
             Column('description', VARCHAR(length=1000)),
             Column('maleDescription', VARCHAR(length=1000)),
             Column('femaleDescription', VARCHAR(length=1000)),
-            Column('shipTypeID', INTEGER()),
-            Column('corporationID', INTEGER()),
+            Column('shipTypeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
+            Column('corporationID', INTEGER(), info={'ref': 'crpNPCCorporations.corporationID'}),
             Column('perception', INTEGER()),
             Column('willpower', INTEGER()),
             Column('charisma', INTEGER()),
             Column('memory', INTEGER()),
             Column('intelligence', INTEGER()),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('shortDescription', VARCHAR(length=500)),
             Column('shortMaleDescription', VARCHAR(length=500)),
             Column('shortFemaleDescription', VARCHAR(length=500)),
@@ -155,13 +155,13 @@ def metadataCreator(schema):
             Column('factionName', VARCHAR(length=100)),
             Column('description', VARCHAR(length=2000)),
             Column('raceIDs', INTEGER()),
-            Column('solarSystemID', INTEGER()),
-            Column('corporationID', INTEGER()),
+            Column('solarSystemID', INTEGER(), info={'ref': 'mapSolarSystems.solarSystemID'}),
+            Column('corporationID', INTEGER(), info={'ref': 'crpNPCCorporations.corporationID'}),
             Column('sizeFactor', FLOAT()),
             Column('stationCount', INTEGER()),
             Column('stationSystemCount', INTEGER()),
-            Column('militiaCorporationID', INTEGER()),
-            Column('iconID', INTEGER()),
+            Column('militiaCorporationID', INTEGER(), info={'ref': 'crpNPCCorporations.corporationID'}),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('flatLogo', VARCHAR(length=100)),
             Column('flatLogoWithName', VARCHAR(length=100)),
             schema=schema
@@ -174,7 +174,7 @@ def metadataCreator(schema):
             Column('raceID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('raceName', VARCHAR(length=100)),
             Column('description', VARCHAR(length=1000)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('shortDescription', VARCHAR(length=500)),
             schema=schema
 
@@ -193,11 +193,11 @@ def metadataCreator(schema):
 
 
     crpNPCCorporationDivisions =  Table('crpNPCCorporationDivisions', metadata,
-            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('divisionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpNPCCorporations.corporationID'}),
+            Column('divisionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpNPCDivisions.divisionID'}),
             Column('size', INTEGER()),
             Column('divisionNumber', INTEGER()),
-            Column('leaderID', INTEGER()),
+            Column('leaderID', INTEGER(), info={'ref': 'npcCharacters.characterID'}),
             schema=schema
 
 
@@ -205,8 +205,8 @@ def metadataCreator(schema):
 
 
     crpNPCCorporationResearchFields =  Table('crpNPCCorporationResearchFields', metadata,
-            Column('skillID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('skillID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpNPCCorporations.corporationID'}),
             schema=schema
 
 
@@ -214,8 +214,8 @@ def metadataCreator(schema):
 
 
     crpNPCCorporationTrades =  Table('crpNPCCorporationTrades', metadata,
-            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpNPCCorporations.corporationID'}),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             Column('value', FLOAT(precision=53)),
             schema=schema
 
@@ -224,22 +224,22 @@ def metadataCreator(schema):
 
 
     crpNPCCorporationLPOfferTables =  Table('crpNPCCorporationLPOfferTables', metadata,
-            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpNPCCorporations.corporationID'}),
             Column('lpOfferTableID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             schema=schema
     )
 
 
     crpNPCCorporationAllowedRaces =  Table('crpNPCCorporationAllowedRaces', metadata,
-            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('raceID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpNPCCorporations.corporationID'}),
+            Column('raceID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'chrRaces.raceID'}),
             schema=schema
     )
 
 
     crpNPCCorporationExchangeRates =  Table('crpNPCCorporationExchangeRates', metadata,
-            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('toCorporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpNPCCorporations.corporationID'}),
+            Column('toCorporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpNPCCorporations.corporationID'}),
             Column('rate', FLOAT(precision=53)),
             schema=schema
     )
@@ -249,7 +249,7 @@ def metadataCreator(schema):
             Column('corporationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('size', CHAR(length=1)),
             Column('extent', CHAR(length=1)),
-            Column('solarSystemID', INTEGER()),
+            Column('solarSystemID', INTEGER(), info={'ref': 'mapSolarSystems.solarSystemID'}),
             Column('investorID1', INTEGER()),
             Column('investorShares1', INTEGER()),
             Column('investorID2', INTEGER()),
@@ -268,17 +268,17 @@ def metadataCreator(schema):
             Column('corridor', INTEGER()),
             Column('hub', INTEGER()),
             Column('border', INTEGER()),
-            Column('factionID', INTEGER()),
+            Column('factionID', INTEGER(), info={'ref': 'chrFactions.factionID'}),
             Column('sizeFactor', FLOAT()),
             Column('stationCount', INTEGER()),
             Column('stationSystemCount', INTEGER()),
             Column('description', VARCHAR(length=4000)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('corporationName', VARCHAR(length=100)),
             Column('tickerName', VARCHAR(length=10), nullable=True),
-            Column('ceoID', INTEGER()),
-            Column('mainActivityID', INTEGER()),
-            Column('secondaryActivityID', INTEGER()),
+            Column('ceoID', INTEGER(), info={'ref': 'npcCharacters.characterID'}),
+            Column('mainActivityID', INTEGER(), info={'ref': 'crpActivities.activityID'}),
+            Column('secondaryActivityID', INTEGER(), info={'ref': 'crpActivities.activityID'}),
             Column('taxRate', FLOAT(precision=53)),
             Column('deleted', Boolean(name='cnpcc_del')),
             Column('memberLimit', INTEGER()),
@@ -316,14 +316,14 @@ def metadataCreator(schema):
             Column('attributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('attributeName', VARCHAR(length=100)),
             Column('description', VARCHAR(length=1000)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('defaultValue', FLOAT()),
             Column('published', Boolean(name='dat_pub')),
             Column('displayName', VARCHAR(length=150)),
-            Column('unitID', INTEGER()),
+            Column('unitID', INTEGER(), info={'ref': 'eveUnits.unitID'}),
             Column('stackable', Boolean(name='dat_stack')),
             Column('highIsGood', Boolean(name='dat_hig')),
-            Column('categoryID', INTEGER()),
+            Column('categoryID', INTEGER(), info={'ref': 'dgmAttributeCategories.categoryID'}),
             Column('maxAttributeID', INTEGER()),
             Column('minAttributeID', INTEGER()),
             Column('chargeRechargeTimeID', INTEGER()),
@@ -338,8 +338,8 @@ def metadataCreator(schema):
 
 
     dynamicItemAttributes =  Table('dynamicItemAttributes', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('attributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('attributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dgmAttributeTypes.attributeID'}),
             Column('min', FLOAT(precision=53)),
             Column('max', FLOAT(precision=53)),
             Column('highIsGood', Boolean(name='dia_hig')),
@@ -348,9 +348,9 @@ def metadataCreator(schema):
 
 
     dynamicItemAttributeMappings =  Table('dynamicItemAttributeMappings', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('applicableTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('resultingTypeID', INTEGER()),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('applicableTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('resultingTypeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
             schema=schema
     )
 
@@ -359,18 +359,18 @@ def metadataCreator(schema):
             Column('effectID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('effectName', VARCHAR(length=400)),
             Column('effectCategory', INTEGER()),
-            Column('preExpression', INTEGER()),
-            Column('postExpression', INTEGER()),
+            Column('preExpression', INTEGER(), info={'ref': 'dgmExpressions.expressionID'}),
+            Column('postExpression', INTEGER(), info={'ref': 'dgmExpressions.expressionID'}),
             Column('description', VARCHAR(length=1000)),
             Column('guid', VARCHAR(length=60)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('isOffensive', Boolean(name='de_offense')),
             Column('isAssistance', Boolean(name='de_assist')),
-            Column('durationAttributeID', INTEGER()),
-            Column('trackingSpeedAttributeID', INTEGER()),
-            Column('dischargeAttributeID', INTEGER()),
-            Column('rangeAttributeID', INTEGER()),
-            Column('falloffAttributeID', INTEGER()),
+            Column('durationAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
+            Column('trackingSpeedAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
+            Column('dischargeAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
+            Column('rangeAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
+            Column('falloffAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
             Column('disallowAutoRepeat', Boolean(name='de_disallowar')),
             Column('published', Boolean(name='de_published')),
             Column('displayName', VARCHAR(length=100)),
@@ -380,11 +380,11 @@ def metadataCreator(schema):
             Column('propulsionChance', Boolean(name='de_propchance')),
             Column('distribution', INTEGER()),
             Column('sfxName', VARCHAR(length=20)),
-            Column('npcUsageChanceAttributeID', INTEGER()),
-            Column('npcActivationChanceAttributeID', INTEGER()),
-            Column('fittingUsageChanceAttributeID', INTEGER()),
+            Column('npcUsageChanceAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
+            Column('npcActivationChanceAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
+            Column('fittingUsageChanceAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
             Column('modifierInfo',UnicodeText()),
-            Column('resistanceAttributeID', INTEGER()),
+            Column('resistanceAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
             schema=schema
 
 
@@ -394,14 +394,14 @@ def metadataCreator(schema):
     dgmExpressions =  Table('dgmExpressions', metadata,
             Column('expressionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('operandID', INTEGER()),
-            Column('arg1', INTEGER()),
-            Column('arg2', INTEGER()),
+            Column('arg1', INTEGER(), info={'ref': 'dgmExpressions.expressionID', 'note': 'sub-expression for combining operands'}),
+            Column('arg2', INTEGER(), info={'ref': 'dgmExpressions.expressionID', 'note': 'sub-expression for combining operands'}),
             Column('expressionValue', VARCHAR(length=100)),
             Column('description', VARCHAR(length=1000)),
             Column('expressionName', VARCHAR(length=500)),
-            Column('expressionTypeID', INTEGER()),
+            Column('expressionTypeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
             Column('expressionGroupID', INTEGER()),
-            Column('expressionAttributeID', INTEGER()),
+            Column('expressionAttributeID', INTEGER(), info={'ref': 'dgmAttributeTypes.attributeID'}),
             schema=schema
 
 
@@ -409,8 +409,8 @@ def metadataCreator(schema):
 
 
     dgmTypeAttributes =  Table('dgmTypeAttributes', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('attributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('attributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True, info={'ref': 'dgmAttributeTypes.attributeID'}),
             Column('valueInt', INTEGER()),
             Column('valueFloat', FLOAT()),
             schema=schema
@@ -420,8 +420,8 @@ def metadataCreator(schema):
 
 
     dgmTypeEffects =  Table('dgmTypeEffects', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('effectID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('effectID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dgmEffects.effectID'}),
             Column('isDefault', Boolean(name='dte_default')),
             schema=schema
 
@@ -470,7 +470,7 @@ def metadataCreator(schema):
             Column('sofRaceName', VARCHAR(length=100)),
             Column('description',UnicodeText()),
             Column('iconFolder',      VARCHAR(length=256), nullable=True),
-            Column('sofMaterialSetID', INTEGER(),           nullable=True),
+            Column('sofMaterialSetID', INTEGER(),           nullable=True, info={'ref': 'graphicMaterialSets.materialSetID'}),
             schema=schema
 
 
@@ -499,17 +499,17 @@ def metadataCreator(schema):
 
 
     industryActivity =  Table('industryActivity', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('activityID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('activityID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True, info={'ref': 'ramActivities.activityID'}),
             Column('time', INTEGER()),
             schema=schema
     )
 
 
     industryActivityMaterials =  Table('industryActivityMaterials', metadata,
-            Column('typeID', INTEGER(),index=True),
-            Column('activityID', INTEGER()),
-            Column('materialTypeID', INTEGER()),
+            Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('materialTypeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
             Column('quantity', INTEGER()),
             schema=schema
     )
@@ -517,9 +517,9 @@ def metadataCreator(schema):
 
 
     industryActivityProbabilities =  Table('industryActivityProbabilities', metadata,
-            Column('typeID', INTEGER(),index=True),
-            Column('activityID', INTEGER()),
-            Column('productTypeID', INTEGER(),index=True),
+            Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('productTypeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
             Column('probability', DECIMAL(precision=3, scale=2)),
             schema=schema
 
@@ -528,9 +528,9 @@ def metadataCreator(schema):
 
 
     industryActivityProducts =  Table('industryActivityProducts', metadata,
-            Column('typeID', INTEGER(),index=True),
-            Column('activityID', INTEGER()),
-            Column('productTypeID', INTEGER(),index=True),
+            Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('productTypeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
             Column('quantity', INTEGER()),
             schema=schema
 
@@ -539,10 +539,10 @@ def metadataCreator(schema):
 
 
     industryActivityRaces =  Table('industryActivityRaces', metadata,
-            Column('typeID', INTEGER(),index=True),
-            Column('activityID', INTEGER()),
-            Column('productTypeID', INTEGER(),index=True),
-            Column('raceID', INTEGER()),
+            Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('productTypeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
+            Column('raceID', INTEGER(), info={'ref': 'chrRaces.raceID'}),
             schema=schema
 
 
@@ -550,16 +550,16 @@ def metadataCreator(schema):
 
 
     industryActivitySkills =  Table('industryActivitySkills', metadata,
-            Column('typeID', INTEGER(),index=True),
-            Column('activityID', INTEGER()),
-            Column('skillID', INTEGER(),index=True),
+            Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('skillID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
             Column('level', INTEGER()),
             schema=schema
     )
     Index('industryActivitySkills_idx1',industryActivitySkills.c.typeID,industryActivitySkills.c.activityID)
 
     industryBlueprints =  Table('industryBlueprints', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             Column('maxProductionLimit', INTEGER()),
             schema=schema
 
@@ -570,7 +570,7 @@ def metadataCreator(schema):
     invCategories =  Table('invCategories', metadata,
             Column('categoryID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('categoryName', VARCHAR(length=100)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('published', Boolean(name='invcat_published')),
             schema=schema
 
@@ -579,8 +579,8 @@ def metadataCreator(schema):
 
 
     invContrabandTypes =  Table('invContrabandTypes', metadata,
-            Column('factionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True),
+            Column('factionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'chrFactions.factionID'}),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True, info={'ref': 'invTypes.typeID'}),
             Column('standingLoss', FLOAT(precision=53)),
             Column('confiscateMinSec', FLOAT(precision=53)),
             Column('fineByValue', FLOAT(precision=53)),
@@ -601,12 +601,12 @@ def metadataCreator(schema):
 
 
     invControlTowerResources =  Table('invControlTowerResources', metadata,
-            Column('controlTowerTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('resourceTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('purpose', INTEGER()),
+            Column('controlTowerTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('resourceTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('purpose', INTEGER(), info={'ref': 'invControlTowerResourcePurposes.purpose', 'note': 'target table is not populated from the current SDE'}),
             Column('quantity', INTEGER()),
             Column('minSecurityLevel', FLOAT(precision=53)),
-            Column('factionID', INTEGER()),
+            Column('factionID', INTEGER(), info={'ref': 'chrFactions.factionID'}),
             schema=schema
 
 
@@ -626,9 +626,9 @@ def metadataCreator(schema):
 
     invGroups =  Table('invGroups', metadata,
             Column('groupID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('categoryID', INTEGER(),index=True),
+            Column('categoryID', INTEGER(),index=True, info={'ref': 'invCategories.categoryID'}),
             Column('groupName', VARCHAR(length=100)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('useBasePrice', Boolean(name='invgroup_usebaseprice')),
             Column('anchored', Boolean(name='invgroup_anchored')),
             Column('anchorable', Boolean(name='invgroup_anchorable')),
@@ -642,10 +642,10 @@ def metadataCreator(schema):
 
     invItems =  Table('invItems', metadata,
             Column('itemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('typeID', INTEGER(), nullable=False),
-            Column('ownerID', INTEGER(), nullable=False),
-            Column('locationID', INTEGER(), nullable=False,index=True),
-            Column('flagID', INTEGER(), nullable=False),
+            Column('typeID', INTEGER(), nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('ownerID', INTEGER(), nullable=False, info={'ref': 'crpNPCCorporations.corporationID', 'note': 'usually an NPC corporation'}),
+            Column('locationID', INTEGER(), nullable=False,index=True, info={'ref': 'invItems.itemID', 'note': 'any location: station, solar system, or another item'}),
+            Column('flagID', INTEGER(), nullable=False, info={'ref': 'invFlags.flagID', 'note': 'target table is not populated from the current SDE'}),
             Column('quantity', INTEGER(), nullable=False),
             schema=schema
     )
@@ -657,7 +657,7 @@ def metadataCreator(schema):
             Column('parentGroupID', INTEGER()),
             Column('marketGroupName', VARCHAR(length=100)),
             Column('description', VARCHAR(length=3000)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('hasTypes', Boolean(name='invmarketgroups_hastypes')),
             schema=schema
 
@@ -669,7 +669,7 @@ def metadataCreator(schema):
             Column('metaGroupID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('metaGroupName', VARCHAR(length=100)),
             Column('description', VARCHAR(length=1000)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('iconSuffix', VARCHAR(length=50)),
             schema=schema
 
@@ -678,9 +678,9 @@ def metadataCreator(schema):
 
 
     invMetaTypes =  Table('invMetaTypes', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('parentTypeID', INTEGER()),
-            Column('metaGroupID', INTEGER()),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('parentTypeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
+            Column('metaGroupID', INTEGER(), info={'ref': 'invMetaGroups.metaGroupID'}),
             schema=schema
 
 
@@ -712,11 +712,11 @@ def metadataCreator(schema):
 
     invTraits =  Table('invTraits', metadata,
             Column('traitID', INTEGER(), primary_key=True, autoincrement=True, nullable=False),
-            Column('typeID', INTEGER()),
-            Column('skillID', INTEGER()),
+            Column('typeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
+            Column('skillID', INTEGER(), info={'ref': 'invTypes.typeID'}),
             Column('bonus', FLOAT()),
             Column('bonusText',UnicodeText()),
-            Column('unitID', INTEGER()),
+            Column('unitID', INTEGER(), info={'ref': 'eveUnits.unitID'}),
             Column('importance', INTEGER()),
             Column('isPositive', Boolean(name='it_ispos')),
             schema=schema
@@ -726,8 +726,8 @@ def metadataCreator(schema):
 
 
     invTypeMaterials =  Table('invTypeMaterials', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('materialTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('materialTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             Column('quantity', INTEGER(), nullable=False, default=text(u"'0'")),
             schema=schema
 
@@ -736,8 +736,8 @@ def metadataCreator(schema):
 
 
     invTypeRandomizedMaterials =  Table('invTypeRandomizedMaterials', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('materialTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('materialTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             Column('quantityMin', INTEGER()),
             Column('quantityMax', INTEGER()),
             schema=schema
@@ -745,9 +745,9 @@ def metadataCreator(schema):
 
 
     invTypeReactions =  Table('invTypeReactions', metadata,
-            Column('reactionTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('reactionTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             Column('input', Boolean(name='invtypereactions_input'), primary_key=True, autoincrement=False, nullable=False),
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             Column('quantity', INTEGER()),
             schema=schema
 
@@ -757,24 +757,24 @@ def metadataCreator(schema):
 
     invTypes =  Table('invTypes', metadata,
             Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('groupID', INTEGER(),index=True),
+            Column('groupID', INTEGER(),index=True, info={'ref': 'invGroups.groupID'}),
             Column('typeName', VARCHAR(length=100)),
             Column('description',UnicodeText()),
             Column('mass', FLOAT(precision=53)),
             Column('volume', FLOAT(precision=53)),
             Column('capacity', FLOAT(precision=53)),
             Column('portionSize', INTEGER()),
-            Column('raceID', INTEGER()),
+            Column('raceID', INTEGER(), info={'ref': 'chrRaces.raceID'}),
             Column('basePrice', DECIMAL(precision=19, scale=4)),
             Column('published', Boolean(name='invtype_published')),
-            Column('marketGroupID', INTEGER()),
-            Column('iconID', INTEGER()),
+            Column('marketGroupID', INTEGER(), info={'ref': 'invMarketGroups.marketGroupID'}),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('soundID', INTEGER()),
-            Column('graphicID', INTEGER()),
-            Column('factionID', INTEGER()),
+            Column('graphicID', INTEGER(), info={'ref': 'eveGraphics.graphicID'}),
+            Column('factionID', INTEGER(), info={'ref': 'chrFactions.factionID'}),
             Column('metaLevel', INTEGER()),
             Column('techLevel', INTEGER()),
-            Column('shipTreeGroupID', INTEGER()),
+            Column('shipTreeGroupID', INTEGER(), info={'ref': 'shipTreeGroups.groupID'}),
             Column('packagedVolume', FLOAT(precision=53)),
             Column('isDynamicType', Boolean(name='invtype_is_dynamic_type'), nullable=True),
             Column('isRepackable', Boolean(name='invtype_is_repackable'), nullable=True),
@@ -787,21 +787,21 @@ def metadataCreator(schema):
     invUniqueNames =  Table('invUniqueNames', metadata,
             Column('itemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('itemName', VARCHAR(length=200), nullable=False,index=True,unique=True),
-            Column('groupID', INTEGER()),
+            Column('groupID', INTEGER(), info={'ref': 'invGroups.groupID'}),
             schema=schema
     )
     Index('invUniqueNames_IX_GroupName',invUniqueNames.c.groupID,invUniqueNames.c.itemName)
 
 
     invVolumes =  Table('invVolumes', metadata,
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             Column('volume', INTEGER()),
             schema=schema
     )
 
 
     mapCelestialStatistics =  Table('mapCelestialStatistics', metadata,
-            Column('celestialID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('celestialID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapDenormalize.itemID'}),
             Column('temperature', FLOAT(precision=53)),
             Column('spectralClass', VARCHAR(length=10)),
             Column('luminosity', FLOAT(precision=53)),
@@ -827,7 +827,7 @@ def metadataCreator(schema):
     )
 
     mapCelestialGraphics = Table('mapCelestialGraphics', metadata,
-            Column('celestialID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('celestialID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapDenormalize.itemID'}),
             Column('heightMap1', INTEGER()),
             Column('heightMap2', INTEGER()),
             Column('shaderPreset', INTEGER()),
@@ -837,10 +837,10 @@ def metadataCreator(schema):
 
 
     mapConstellationJumps =  Table('mapConstellationJumps', metadata,
-        Column('fromRegionID', INTEGER()),
-            Column('fromConstellationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('toConstellationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('toRegionID', INTEGER()),
+        Column('fromRegionID', INTEGER(), info={'ref': 'mapRegions.regionID'}),
+            Column('fromConstellationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapConstellations.constellationID'}),
+            Column('toConstellationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapConstellations.constellationID'}),
+            Column('toRegionID', INTEGER(), info={'ref': 'mapRegions.regionID'}),
             schema=schema
 
 
@@ -848,7 +848,7 @@ def metadataCreator(schema):
 
 
     mapConstellations =  Table('mapConstellations', metadata,
-            Column('regionID', INTEGER()),
+            Column('regionID', INTEGER(), info={'ref': 'mapRegions.regionID'}),
             Column('constellationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('constellationName', VARCHAR(length=100)),
             Column('x', FLOAT(precision=53)),
@@ -860,7 +860,7 @@ def metadataCreator(schema):
             Column('yMax', FLOAT(precision=53)),
             Column('zMin', FLOAT(precision=53)),
             Column('zMax', FLOAT(precision=53)),
-            Column('factionID', INTEGER()),
+            Column('factionID', INTEGER(), info={'ref': 'chrFactions.factionID'}),
             Column('radius', FLOAT()),
             schema=schema
 
@@ -870,11 +870,11 @@ def metadataCreator(schema):
 
     mapDenormalize =  Table('mapDenormalize', metadata,
             Column('itemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('typeID', INTEGER(),index=True),
-            Column('groupID', INTEGER()),
-            Column('solarSystemID', INTEGER(),index=True),
-            Column('constellationID', INTEGER(),index=True),
-            Column('regionID', INTEGER(),index=True),
+            Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
+            Column('groupID', INTEGER(), info={'ref': 'invGroups.groupID'}),
+            Column('solarSystemID', INTEGER(),index=True, info={'ref': 'mapSolarSystems.solarSystemID'}),
+            Column('constellationID', INTEGER(),index=True, info={'ref': 'mapConstellations.constellationID'}),
+            Column('regionID', INTEGER(),index=True, info={'ref': 'mapRegions.regionID'}),
             Column('orbitID', INTEGER(),index=True),
             Column('x', FLOAT(precision=53)),
             Column('y', FLOAT(precision=53)),
@@ -906,11 +906,11 @@ def metadataCreator(schema):
             Column('landmarkID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('landmarkName', VARCHAR(length=100)),
             Column('description',UnicodeText()),
-            Column('locationID', INTEGER()),
+            Column('locationID', INTEGER(), info={'ref': 'mapSolarSystems.solarSystemID'}),
             Column('x', FLOAT(precision=53)),
             Column('y', FLOAT(precision=53)),
             Column('z', FLOAT(precision=53)),
-            Column('iconID', INTEGER()),
+            Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             schema=schema
 
 
@@ -918,8 +918,8 @@ def metadataCreator(schema):
 
 
     mapLocationScenes =  Table('mapLocationScenes', metadata,
-            Column('locationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('graphicID', INTEGER()),
+            Column('locationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapDenormalize.itemID'}),
+            Column('graphicID', INTEGER(), info={'ref': 'eveGraphics.graphicID'}),
             schema=schema
 
 
@@ -927,7 +927,7 @@ def metadataCreator(schema):
 
 
     mapLocationWormholeClasses =  Table('mapLocationWormholeClasses', metadata,
-            Column('locationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('locationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapDenormalize.itemID'}),
             Column('wormholeClassID', INTEGER()),
             schema=schema
 
@@ -936,8 +936,8 @@ def metadataCreator(schema):
 
 
     mapRegionJumps =  Table('mapRegionJumps', metadata,
-            Column('fromRegionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('toRegionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('fromRegionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapRegions.regionID'}),
+            Column('toRegionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapRegions.regionID'}),
             schema=schema
 
 
@@ -956,7 +956,7 @@ def metadataCreator(schema):
             Column('yMax', FLOAT(precision=53)),
             Column('zMin', FLOAT(precision=53)),
             Column('zMax', FLOAT(precision=53)),
-            Column('factionID', INTEGER()),
+            Column('factionID', INTEGER(), info={'ref': 'chrFactions.factionID'}),
             Column('nebula', INTEGER()),
             Column('radius', FLOAT()),
             schema=schema
@@ -966,12 +966,12 @@ def metadataCreator(schema):
 
 
     mapSolarSystemJumps =  Table('mapSolarSystemJumps', metadata,
-            Column('fromRegionID', INTEGER()),
-            Column('fromConstellationID', INTEGER()),
-            Column('fromSolarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('toSolarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('toConstellationID', INTEGER()),
-            Column('toRegionID', INTEGER()),
+            Column('fromRegionID', INTEGER(), info={'ref': 'mapRegions.regionID'}),
+            Column('fromConstellationID', INTEGER(), info={'ref': 'mapConstellations.constellationID'}),
+            Column('fromSolarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapSolarSystems.solarSystemID'}),
+            Column('toSolarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapSolarSystems.solarSystemID'}),
+            Column('toConstellationID', INTEGER(), info={'ref': 'mapConstellations.constellationID'}),
+            Column('toRegionID', INTEGER(), info={'ref': 'mapRegions.regionID'}),
             schema=schema
 
 
@@ -979,8 +979,8 @@ def metadataCreator(schema):
 
 
     mapSolarSystems =  Table('mapSolarSystems', metadata,
-            Column('regionID', INTEGER(),index=True),
-            Column('constellationID', INTEGER(),index=True),
+            Column('regionID', INTEGER(),index=True, info={'ref': 'mapRegions.regionID'}),
+            Column('constellationID', INTEGER(),index=True, info={'ref': 'mapConstellations.constellationID'}),
             Column('solarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('solarSystemName', VARCHAR(length=100)),
             Column('x', FLOAT(precision=53)),
@@ -1001,9 +1001,9 @@ def metadataCreator(schema):
             Column('regional', Boolean(name='mapss_regional')),
             Column('constellation', Boolean(name='mapss_constel')),
             Column('security', FLOAT(precision=53),index=True),
-            Column('factionID', INTEGER()),
+            Column('factionID', INTEGER(), info={'ref': 'chrFactions.factionID'}),
             Column('radius', FLOAT(precision=53)),
-            Column('sunTypeID', INTEGER()),
+            Column('sunTypeID', INTEGER(), info={'ref': 'mapDenormalize.itemID', 'note': "the star's itemID (starID in the source), not a typeID"}),
             Column('securityClass', VARCHAR(length=2)),
             Column('position2Dx', FLOAT(precision=53)),
             Column('position2Dy', FLOAT(precision=53)),
@@ -1013,18 +1013,18 @@ def metadataCreator(schema):
 
 
     mapSolarSystemDisallowedAnchors =  Table('mapSolarSystemDisallowedAnchors', metadata,
-            Column('solarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('solarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapSolarSystems.solarSystemID'}),
             Column('anchorType', VARCHAR(length=8), primary_key=True, autoincrement=False, nullable=False),
-            Column('anchorID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('anchorID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invGroups.groupID', 'note': 'groupID of the structure that cannot anchor'}),
             schema=schema
     )
 
 
     mapSecondarySuns =  Table('mapSecondarySuns', metadata,
-            Column('itemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('solarSystemID', INTEGER(), index=True),
-            Column('typeID', INTEGER()),
-            Column('effectBeaconTypeID', INTEGER()),
+            Column('itemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapDenormalize.itemID'}),
+            Column('solarSystemID', INTEGER(), index=True, info={'ref': 'mapSolarSystems.solarSystemID'}),
+            Column('typeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
+            Column('effectBeaconTypeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
             schema=schema
     )
 
@@ -1055,15 +1055,15 @@ def metadataCreator(schema):
 
 
     planetSchematicsPinMap =  Table('planetSchematicsPinMap', metadata,
-            Column('schematicID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('pinTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('schematicID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'planetSchematics.schematicID'}),
+            Column('pinTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             schema=schema
     )
 
 
     planetSchematicsTypeMap =  Table('planetSchematicsTypeMap', metadata,
-            Column('schematicID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('schematicID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'planetSchematics.schematicID'}),
+            Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             Column('quantity', INTEGER()),
             Column('isInput', Boolean(name='pstm_input')),
             schema=schema
@@ -1081,13 +1081,13 @@ def metadataCreator(schema):
 
 
     ramAssemblyLineStations =  Table('ramAssemblyLineStations', metadata,
-            Column('stationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('assemblyLineTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('stationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'staStations.stationID'}),
+            Column('assemblyLineTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'ramAssemblyLineTypes.assemblyLineTypeID', 'note': 'target table is not populated from the current SDE'}),
             Column('quantity', INTEGER()),
-            Column('stationTypeID', INTEGER()),
-            Column('ownerID', INTEGER(),index=True),
-            Column('solarSystemID', INTEGER(),index=True),
-            Column('regionID', INTEGER(),index=True),
+            Column('stationTypeID', INTEGER(), info={'ref': 'staStationTypes.stationTypeID', 'note': 'target table is not populated from the current SDE'}),
+            Column('ownerID', INTEGER(),index=True, info={'ref': 'crpNPCCorporations.corporationID'}),
+            Column('solarSystemID', INTEGER(),index=True, info={'ref': 'mapSolarSystems.solarSystemID'}),
+            Column('regionID', INTEGER(),index=True, info={'ref': 'mapRegions.regionID'}),
             schema=schema
 
 
@@ -1095,8 +1095,8 @@ def metadataCreator(schema):
 
 
     ramAssemblyLineTypeDetailPerCategory =  Table('ramAssemblyLineTypeDetailPerCategory', metadata,
-            Column('assemblyLineTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('categoryID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('assemblyLineTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'ramAssemblyLineTypes.assemblyLineTypeID', 'note': 'target table is not populated from the current SDE'}),
+            Column('categoryID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invCategories.categoryID'}),
             Column('timeMultiplier', FLOAT(precision=53)),
             Column('materialMultiplier', FLOAT(precision=53)),
             Column('costMultiplier', FLOAT(precision=53)),
@@ -1105,8 +1105,8 @@ def metadataCreator(schema):
 
 
     ramAssemblyLineTypeDetailPerGroup =  Table('ramAssemblyLineTypeDetailPerGroup', metadata,
-            Column('assemblyLineTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('groupID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('assemblyLineTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'ramAssemblyLineTypes.assemblyLineTypeID', 'note': 'target table is not populated from the current SDE'}),
+            Column('groupID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invGroups.groupID'}),
             Column('timeMultiplier', FLOAT(precision=53)),
             Column('materialMultiplier', FLOAT(precision=53)),
             Column('costMultiplier', FLOAT(precision=53)),
@@ -1122,7 +1122,7 @@ def metadataCreator(schema):
             Column('baseMaterialMultiplier', FLOAT(precision=53)),
             Column('baseCostMultiplier', FLOAT(precision=53)),
             Column('volume', FLOAT(precision=53)),
-            Column('activityID', INTEGER()),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
             Column('minCostPerHour', FLOAT(precision=53)),
             schema=schema
 
@@ -1131,8 +1131,8 @@ def metadataCreator(schema):
 
 
     ramInstallationTypeContents =  Table('ramInstallationTypeContents', metadata,
-            Column('installationTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('assemblyLineTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('installationTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+            Column('assemblyLineTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'ramAssemblyLineTypes.assemblyLineTypeID', 'note': 'target table is not populated from the current SDE'}),
             Column('quantity', INTEGER()),
             schema=schema
 
@@ -1141,9 +1141,9 @@ def metadataCreator(schema):
 
 
     skinLicense =  Table('skinLicense', metadata,
-            Column('licenseTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('licenseTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
             Column('duration', INTEGER()),
-            Column('skinID', INTEGER()),
+            Column('skinID', INTEGER(), info={'ref': 'skins.skinID'}),
             Column('isSingleUse', Boolean(name='skinlic_single')),
             schema=schema
 
@@ -1154,7 +1154,7 @@ def metadataCreator(schema):
     skinMaterials =  Table('skinMaterials', metadata,
             Column('skinMaterialID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('displayNameID', INTEGER()),
-            Column('materialSetID', INTEGER()),
+            Column('materialSetID', INTEGER(), info={'ref': 'graphicMaterialSets.materialSetID'}),
             schema=schema
 
 
@@ -1162,8 +1162,8 @@ def metadataCreator(schema):
 
 
     skinShip =  Table('skinShip', metadata,
-            Column('skinID', INTEGER(),index=True),
-            Column('typeID', INTEGER(),index=True),
+            Column('skinID', INTEGER(),index=True, info={'ref': 'skins.skinID'}),
+            Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
             schema=schema
 
 
@@ -1173,7 +1173,7 @@ def metadataCreator(schema):
     skins =  Table('skins', metadata,
             Column('skinID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('internalName', VARCHAR(length=70)),
-            Column('skinMaterialID', INTEGER()),
+            Column('skinMaterialID', INTEGER(), info={'ref': 'skinMaterials.skinMaterialID'}),
             Column('visibleTranquility', Boolean(name='skin_vis_tq')),
             Column('visibleSerenity', Boolean(name='skin_vis_sr')),
             Column('isStructureSkin', Boolean(name='skin_struct')),
@@ -1185,8 +1185,8 @@ def metadataCreator(schema):
 
 
     staOperationServices =  Table('staOperationServices', metadata,
-            Column('operationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('serviceID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('operationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'staOperations.operationID'}),
+            Column('serviceID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'staServices.serviceID'}),
             schema=schema
 
 
@@ -1195,7 +1195,7 @@ def metadataCreator(schema):
 
     staOperations =  Table('staOperations', metadata,
             Column('operationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('activityID', INTEGER(), nullable=True),
+            Column('activityID', INTEGER(), nullable=True, info={'ref': 'crpActivities.activityID'}),
             Column('operationName', VARCHAR(length=100), nullable=True),
             Column('description', UnicodeText(), nullable=True),
             Column('border', FLOAT(precision=53), nullable=True),
@@ -1227,7 +1227,7 @@ def metadataCreator(schema):
             Column('dockOrientationX', FLOAT(precision=53)),
             Column('dockOrientationY', FLOAT(precision=53)),
             Column('dockOrientationZ', FLOAT(precision=53)),
-            Column('operationID', INTEGER()),
+            Column('operationID', INTEGER(), info={'ref': 'staOperations.operationID'}),
             Column('officeSlots', INTEGER()),
             Column('reprocessingEfficiency', FLOAT(precision=53)),
             Column('conquerable', Boolean(name='stastat_conq')),
@@ -1238,24 +1238,24 @@ def metadataCreator(schema):
 
 
     staStations =  Table('staStations', metadata,
-            Column('stationID', BigInteger, primary_key=True, autoincrement=False, nullable=False),
+            Column('stationID', BigInteger, primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapDenormalize.itemID'}),
             Column('security', FLOAT(precision=53)),
             Column('dockingCostPerVolume', FLOAT(precision=53)),
             Column('maxShipVolumeDockable', FLOAT(precision=53)),
             Column('officeRentalCost', INTEGER()),
-            Column('operationID', INTEGER(),index=True),
-            Column('stationTypeID', INTEGER(),index=True),
-            Column('corporationID', INTEGER(),index=True),
-            Column('solarSystemID', INTEGER(),index=True),
-            Column('constellationID', INTEGER(),index=True),
-            Column('regionID', INTEGER(),index=True),
+            Column('operationID', INTEGER(),index=True, info={'ref': 'staOperations.operationID'}),
+            Column('stationTypeID', INTEGER(),index=True, info={'ref': 'staStationTypes.stationTypeID', 'note': 'target table is not populated from the current SDE'}),
+            Column('corporationID', INTEGER(),index=True, info={'ref': 'crpNPCCorporations.corporationID'}),
+            Column('solarSystemID', INTEGER(),index=True, info={'ref': 'mapSolarSystems.solarSystemID'}),
+            Column('constellationID', INTEGER(),index=True, info={'ref': 'mapConstellations.constellationID'}),
+            Column('regionID', INTEGER(),index=True, info={'ref': 'mapRegions.regionID'}),
             Column('stationName', VARCHAR(length=100)),
             Column('x', FLOAT(precision=53)),
             Column('y', FLOAT(precision=53)),
             Column('z', FLOAT(precision=53)),
             Column('reprocessingEfficiency', FLOAT(precision=53)),
             Column('reprocessingStationsTake', FLOAT(precision=53)),
-            Column('reprocessingHangarFlag', INTEGER()),
+            Column('reprocessingHangarFlag', INTEGER(), info={'ref': 'invFlags.flagID', 'note': 'target table is not populated from the current SDE'}),
             schema=schema
 
 
@@ -1267,7 +1267,7 @@ def metadataCreator(schema):
             Column('destinationTable', VARCHAR(length=200)),
             Column('translatedKey', VARCHAR(length=200), primary_key=True, autoincrement=False, nullable=False),
             Column('tcGroupID', INTEGER()),
-            Column('tcID', INTEGER()),
+            Column('tcID', INTEGER(), info={'ref': 'trnTranslationColumns.tcID'}),
             schema=schema
 
 
@@ -1297,9 +1297,9 @@ def metadataCreator(schema):
 
 
     trnTranslations =  Table('trnTranslations', metadata,
-            Column('tcID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+            Column('tcID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'trnTranslationColumns.tcID'}),
             Column('keyID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('languageID', VARCHAR(length=50), primary_key=True, autoincrement=False, nullable=False),
+            Column('languageID', VARCHAR(length=50), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'trnTranslationLanguages.languageID'}),
             Column('text',UnicodeText(), nullable=False),
             schema=schema
 
@@ -1308,8 +1308,8 @@ def metadataCreator(schema):
 
 
     warCombatZoneSystems =  Table('warCombatZoneSystems', metadata,
-            Column('solarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-            Column('combatZoneID', INTEGER()),
+            Column('solarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapSolarSystems.solarSystemID'}),
+            Column('combatZoneID', INTEGER(), info={'ref': 'warCombatZones.combatZoneID'}),
             schema=schema
 
 
@@ -1319,8 +1319,8 @@ def metadataCreator(schema):
     warCombatZones =  Table('warCombatZones', metadata,
             Column('combatZoneID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
             Column('combatZoneName', VARCHAR(length=100)),
-            Column('factionID', INTEGER()),
-            Column('centerSystemID', INTEGER()),
+            Column('factionID', INTEGER(), info={'ref': 'chrFactions.factionID'}),
+            Column('centerSystemID', INTEGER(), info={'ref': 'mapSolarSystems.solarSystemID'}),
             Column('description', VARCHAR(length=500)),
             schema=schema
 
@@ -1336,46 +1336,46 @@ def metadataCreator(schema):
     )
  
     typeListsIncludedTypeIDs = Table('typeListsIncludedTypeIDs', metadata,
-        Column('typeListID', Integer, primary_key=True),
-        Column('typeID',     Integer, primary_key=True),
+        Column('typeListID', Integer, primary_key=True, info={'ref': 'typeListsHeader.typeListID'}),
+        Column('typeID',     Integer, primary_key=True, info={'ref': 'invTypes.typeID'}),
         schema=schema
     )
  
     typeListsExcludedTypeIDs = Table('typeListsExcludedTypeIDs', metadata,
-        Column('typeListID', Integer, primary_key=True),
-        Column('typeID',     Integer, primary_key=True),
+        Column('typeListID', Integer, primary_key=True, info={'ref': 'typeListsHeader.typeListID'}),
+        Column('typeID',     Integer, primary_key=True, info={'ref': 'invTypes.typeID'}),
         schema=schema
     )
  
     typeListsIncludedGroupIDs = Table('typeListsIncludedGroupIDs', metadata,
-        Column('typeListID', Integer, primary_key=True),
-        Column('groupID',    Integer, primary_key=True),
+        Column('typeListID', Integer, primary_key=True, info={'ref': 'typeListsHeader.typeListID'}),
+        Column('groupID',    Integer, primary_key=True, info={'ref': 'invGroups.groupID'}),
         schema=schema
     )
  
     typeListsExcludedGroupIDs = Table('typeListsExcludedGroupIDs', metadata,
-        Column('typeListID', Integer, primary_key=True),
-        Column('groupID',    Integer, primary_key=True),
+        Column('typeListID', Integer, primary_key=True, info={'ref': 'typeListsHeader.typeListID'}),
+        Column('groupID',    Integer, primary_key=True, info={'ref': 'invGroups.groupID'}),
         schema=schema
     )
  
     typeListsIncludedCategoryIDs = Table('typeListsIncludedCategoryIDs', metadata,
-        Column('typeListID',  Integer, primary_key=True),
-        Column('categoryID',  Integer, primary_key=True),
+        Column('typeListID',  Integer, primary_key=True, info={'ref': 'typeListsHeader.typeListID'}),
+        Column('categoryID',  Integer, primary_key=True, info={'ref': 'invCategories.categoryID'}),
         schema=schema
     )
  
     typeListsExcludedCategoryIDs = Table('typeListsExcludedCategoryIDs', metadata,
-        Column('typeListID',  Integer, primary_key=True),
-        Column('categoryID',  Integer, primary_key=True),
+        Column('typeListID',  Integer, primary_key=True, info={'ref': 'typeListsHeader.typeListID'}),
+        Column('categoryID',  Integer, primary_key=True, info={'ref': 'invCategories.categoryID'}),
         schema=schema
     )
 
     planetResources = Table('planetResources', metadata,
-        Column('celestialID',           Integer,  primary_key=True),  # planet itemID
+        Column('celestialID',           Integer,  primary_key=True, info={'ref': 'mapDenormalize.itemID'}),  # planet itemID
         Column('power',                 Integer,  nullable=True),
         Column('workforce',             Integer,  nullable=True),
-        Column('reagentTypeID',         Integer,  nullable=True),
+        Column('reagentTypeID',         Integer,  nullable=True, info={'ref': 'invTypes.typeID'}),
         Column('reagentAmountPerCycle', Integer,  nullable=True),
         Column('reagentCyclePeriod',    Integer,  nullable=True),
         Column('reagentSecuredCap',     Integer,  nullable=True),
@@ -1386,14 +1386,14 @@ def metadataCreator(schema):
     npcCharacters = Table('npcCharacters', metadata,
         Column('characterID',   Integer,     primary_key=True),
         Column('characterName', String(100), nullable=True),
-        Column('corporationID', Integer,     nullable=True),
-        Column('locationID',    Integer,     nullable=True),
-        Column('raceID',        Integer,     nullable=True),
-        Column('bloodlineID',   Integer,     nullable=True),
-        Column('ancestryID',    Integer,     nullable=True),
+        Column('corporationID', Integer,     nullable=True, info={'ref': 'crpNPCCorporations.corporationID'}),
+        Column('locationID',    Integer,     nullable=True, info={'ref': 'staStations.stationID'}),
+        Column('raceID',        Integer,     nullable=True, info={'ref': 'chrRaces.raceID'}),
+        Column('bloodlineID',   Integer,     nullable=True, info={'ref': 'chrBloodlines.bloodlineID'}),
+        Column('ancestryID',    Integer,     nullable=True, info={'ref': 'chrAncestries.ancestryID'}),
         Column('gender',        Boolean,     nullable=True),
         Column('careerID',      Integer,     nullable=True),
-        Column('schoolID',      Integer,     nullable=True),
+        Column('schoolID',      Integer,     nullable=True, info={'ref': 'chrSchools.schoolID'}),
         Column('specialityID',  Integer,     nullable=True),
         Column('startDate',     String(30),  nullable=True),
         Column('isCeo',         Boolean,     nullable=True),
@@ -1401,9 +1401,9 @@ def metadataCreator(schema):
     )
 
     shipSkills = Table('shipSkills', metadata,
-        Column('typeID', INTEGER(),index=True),
-        Column('groupID',INTEGER()),
-        Column('skillID', INTEGER(),index=True),
+        Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
+        Column('groupID',INTEGER(), info={'ref': 'invGroups.groupID'}),
+        Column('skillID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
         Column('level', INTEGER()),
         schema=schema
     )
@@ -1414,8 +1414,8 @@ def metadataCreator(schema):
     )
  
     chrCloneGradeSkills = Table('chrCloneGradeSkills', metadata,
-        Column('cloneGradeID', Integer, primary_key=True),
-        Column('typeID',      Integer, primary_key=True),
+        Column('cloneGradeID', Integer, primary_key=True, info={'ref': 'chrCloneGrades.cloneGradeID'}),
+        Column('typeID',      Integer, primary_key=True, info={'ref': 'invTypes.typeID'}),
         Column('level',       Integer, nullable=True),
         schema=schema
     )
@@ -1439,36 +1439,36 @@ def metadataCreator(schema):
         Column('missionID',               INTEGER(), primary_key=True, autoincrement=False, nullable=False),
         Column('missionName',             VARCHAR(length=255), nullable=True),
         Column('hasStandingRewards',      Boolean(), nullable=True),
-        Column('factionID',               INTEGER(), nullable=True),
-        Column('corporationID',           INTEGER(), nullable=True),
-        Column('agentTypeID',             INTEGER(), nullable=True),
+        Column('factionID',               INTEGER(), nullable=True, info={'ref': 'chrFactions.factionID'}),
+        Column('corporationID',           INTEGER(), nullable=True, info={'ref': 'crpNPCCorporations.corporationID'}),
+        Column('agentTypeID',             INTEGER(), nullable=True, info={'ref': 'agtAgentTypes.agentTypeID'}),
         Column('expirationTime',          INTEGER(), nullable=True),
-        Column('initialAgentGiftTypeID',  INTEGER(), nullable=True),
+        Column('initialAgentGiftTypeID',  INTEGER(), nullable=True, info={'ref': 'invTypes.typeID'}),
         Column('initialAgentGiftQty',     INTEGER(), nullable=True),
         Column('killDungeonID',           INTEGER(), nullable=True),
         Column('killObjectiveQty',        INTEGER(), nullable=True),
-        Column('killDropContainerTypeID', INTEGER(), nullable=True),
-        Column('courierObjectiveTypeID',  INTEGER(), nullable=True),
+        Column('killDropContainerTypeID', INTEGER(), nullable=True, info={'ref': 'invTypes.typeID'}),
+        Column('courierObjectiveTypeID',  INTEGER(), nullable=True, info={'ref': 'invTypes.typeID'}),
         Column('courierObjectiveQty',     INTEGER(), nullable=True),
         Column('courierObjectiveSingleton', Boolean(), nullable=True),
-        Column('bonusRewardTypeID',       INTEGER(), nullable=True),
+        Column('bonusRewardTypeID',       INTEGER(), nullable=True, info={'ref': 'invTypes.typeID'}),
         Column('bonusRewardQty',          INTEGER(), nullable=True),
         Column('bonusTimeInterval',       INTEGER(), nullable=True),
-        Column('rewardTypeID',            INTEGER(), nullable=True),
+        Column('rewardTypeID',            INTEGER(), nullable=True, info={'ref': 'invTypes.typeID'}),
         Column('rewardQty',               INTEGER(), nullable=True),
         schema=schema
     )
 
     mstMissionMessages = Table('mstMissionMessages', metadata,
-        Column('missionID',  INTEGER(),          primary_key=True, autoincrement=False, nullable=False),
+        Column('missionID',  INTEGER(),          primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mstMissions.missionID'}),
         Column('messageKey', VARCHAR(length=100), primary_key=True, autoincrement=False, nullable=False),
         Column('text',       UnicodeText(),       nullable=True),
         schema=schema
     )
 
     mstMissionExtraStandings = Table('mstMissionExtraStandings', metadata,
-        Column('missionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('factionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('missionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mstMissions.missionID'}),
+        Column('factionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'chrFactions.factionID'}),
         Column('standing',  FLOAT(),   nullable=True),
         schema=schema
     )
@@ -1476,23 +1476,23 @@ def metadataCreator(schema):
     epicArcs = Table('epicArcs', metadata,
         Column('arcID',               INTEGER(), primary_key=True, autoincrement=False, nullable=False),
         Column('arcName',             VARCHAR(length=255), nullable=True),
-        Column('factionID',           INTEGER(), nullable=True),
-        Column('iconID',              INTEGER(), nullable=True),
+        Column('factionID',           INTEGER(), nullable=True, info={'ref': 'chrFactions.factionID'}),
+        Column('iconID',              INTEGER(), nullable=True, info={'ref': 'eveIcons.iconID'}),
         Column('arcRestartInterval',  INTEGER(), nullable=True),
         schema=schema
     )
 
     epicArcMissions = Table('epicArcMissions', metadata,
-        Column('arcID',         INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('missionID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('agentID',       INTEGER(), nullable=True),
-        Column('failMissionID', INTEGER(), nullable=True),
+        Column('arcID',         INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'epicArcs.arcID'}),
+        Column('missionID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mstMissions.missionID'}),
+        Column('agentID',       INTEGER(), nullable=True, info={'ref': 'agtAgents.agentID'}),
+        Column('failMissionID', INTEGER(), nullable=True, info={'ref': 'mstMissions.missionID'}),
         schema=schema
     )
 
     epicArcMissionNextMissions = Table('epicArcMissionNextMissions', metadata,
-        Column('missionID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('nextMissionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('missionID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mstMissions.missionID'}),
+        Column('nextMissionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mstMissions.missionID'}),
         schema=schema
     )
 
@@ -1501,14 +1501,14 @@ def metadataCreator(schema):
         Column('dungeonName', VARCHAR(length=255), nullable=True),
         Column('description', UnicodeText(),       nullable=True),
         Column('gameplayDescription', UnicodeText(), nullable=True),
-        Column('archetypeID', INTEGER(),           nullable=True),
-        Column('factionID',   INTEGER(),           nullable=True),
+        Column('archetypeID', INTEGER(),           nullable=True, info={'ref': 'dungeonArchetypes.archetypeID'}),
+        Column('factionID',   INTEGER(),           nullable=True, info={'ref': 'chrFactions.factionID'}),
         schema=schema
     )
 
     dungeonAllowedShips = Table('dungeonAllowedShips', metadata,
-        Column('dungeonID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('typeID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('dungeonID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dungeons.dungeonID'}),
+        Column('typeID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'typeListsHeader.typeListID', 'note': 'holds a typeListID despite the column name'}),
         schema=schema
     )
 
@@ -1532,16 +1532,16 @@ def metadataCreator(schema):
     )
 
     shipTreeGroupElements = Table('shipTreeGroupElements', metadata,
-        Column('groupID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('groupID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'shipTreeGroups.groupID'}),
         Column('elementID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('value',     INTEGER(), nullable=True),
+        Column('value',     INTEGER(), nullable=True, info={'ref': 'shipTreeElements.elementID', 'note': 'elementID column is the position; value holds the elementID'}),
         schema=schema
     )
 
     shipTreeGroupPreReqSkills = Table('shipTreeGroupPreReqSkills', metadata,
-        Column('groupID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('factionID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('skillID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('groupID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'shipTreeGroups.groupID'}),
+        Column('factionID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'shipTreeFactions.factionID'}),
+        Column('skillID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('level',      INTEGER(), nullable=True),
         Column('display',    Boolean(), nullable=True),
         schema=schema
@@ -1555,22 +1555,22 @@ def metadataCreator(schema):
     )
 
     shipTreeFactionElements = Table('shipTreeFactionElements', metadata,
-        Column('factionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('factionID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'shipTreeFactions.factionID'}),
         Column('elementID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('value',     INTEGER(), nullable=True),
+        Column('value',     INTEGER(), nullable=True, info={'ref': 'shipTreeElements.elementID', 'note': 'elementID column is the position; value holds the elementID'}),
         schema=schema
     )
 
     typeElements = Table('typeElements', metadata,
-        Column('typeID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('elementID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('value',     INTEGER(), nullable=True),
+        Column('value',     INTEGER(), nullable=True, info={'ref': 'shipTreeElements.elementID', 'note': 'elementID column is the position; value holds the elementID'}),
         schema=schema
     )
 
     compressibleTypes = Table('compressibleTypes', metadata,
-        Column('typeID',           INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('compressedTypeID', INTEGER(), nullable=False),
+        Column('typeID',           INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+        Column('compressedTypeID', INTEGER(), nullable=False, info={'ref': 'invTypes.typeID'}),
         schema=schema
     )
 
@@ -1589,13 +1589,13 @@ def metadataCreator(schema):
     )
 
     freelanceJobSchemaContentTags = Table('freelanceJobSchemaContentTags', metadata,
-        Column('jobSchemaID', VARCHAR(length=100), primary_key=True, nullable=False),
+        Column('jobSchemaID', VARCHAR(length=100), primary_key=True, nullable=False, info={'ref': 'freelanceJobSchemas.jobSchemaID'}),
         Column('tag',         VARCHAR(length=100), primary_key=True, nullable=False),
         schema=schema
     )
 
     freelanceJobSchemaParameters = Table('freelanceJobSchemaParameters', metadata,
-        Column('jobSchemaID',         VARCHAR(length=100), primary_key=True, nullable=False),
+        Column('jobSchemaID',         VARCHAR(length=100), primary_key=True, nullable=False, info={'ref': 'freelanceJobSchemas.jobSchemaID'}),
         Column('paramKey',            VARCHAR(length=100), primary_key=True, nullable=False),
         Column('acceptedValueTypes',  UnicodeText(),       nullable=True),
         Column('parameterKind',       VARCHAR(length=20),  nullable=True),
@@ -1620,8 +1620,8 @@ def metadataCreator(schema):
     )
 
     skinrComponentPointValues = Table('skinrComponentPointValues', metadata,
-        Column('categoryID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('rarityID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('categoryID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skinrComponentCategories.categoryID'}),
+        Column('rarityID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skinrComponentRarities.rarityID'}),
         Column('points',     INTEGER(), nullable=True),
         schema=schema
     )
@@ -1629,8 +1629,8 @@ def metadataCreator(schema):
     skinrComponents = Table('skinrComponents', metadata,
         Column('componentID',          INTEGER(),          primary_key=True, autoincrement=False, nullable=False),
         Column('name',                 VARCHAR(length=255), nullable=True),
-        Column('categoryID',           INTEGER(),           nullable=True),
-        Column('rarityID',             INTEGER(),           nullable=True),
+        Column('categoryID',           INTEGER(),           nullable=True, info={'ref': 'skinrComponentCategories.categoryID'}),
+        Column('rarityID',             INTEGER(),           nullable=True, info={'ref': 'skinrComponentRarities.rarityID'}),
         Column('finish',               VARCHAR(length=50),  nullable=True),
         Column('published',            Boolean(),           nullable=True),
         Column('iconFile',             VARCHAR(length=512), nullable=True),
@@ -1638,13 +1638,13 @@ def metadataCreator(schema):
         Column('projectionTypeU',      VARCHAR(length=50),  nullable=True),
         Column('projectionTypeV',      VARCHAR(length=50),  nullable=True),
         Column('sequenceBinderCount',  INTEGER(),           nullable=True),
-        Column('sequenceBinderTypeID', INTEGER(),           nullable=True),
+        Column('sequenceBinderTypeID', INTEGER(),           nullable=True, info={'ref': 'invTypes.typeID'}),
         schema=schema
     )
 
     skinrComponentTypes = Table('skinrComponentTypes', metadata,
-        Column('componentID',       INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('typeID',            INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('componentID',       INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skinrComponents.componentID'}),
+        Column('typeID',            INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('licenseUsesGranted', INTEGER(), nullable=True),
         schema=schema
     )
@@ -1664,13 +1664,13 @@ def metadataCreator(schema):
     skinrSlots = Table('skinrSlots', metadata,
         Column('slotID',     INTEGER(),          primary_key=True, autoincrement=False, nullable=False),
         Column('name',       VARCHAR(length=255), nullable=True),
-        Column('categoryID', INTEGER(),           nullable=True),
+        Column('categoryID', INTEGER(),           nullable=True, info={'ref': 'skinrSlotCategories.categoryID'}),
         schema=schema
     )
 
     skinrSlotAllowedCategories = Table('skinrSlotAllowedCategories', metadata,
-        Column('slotID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('categoryID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('slotID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skinrSlots.slotID'}),
+        Column('categoryID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skinrComponentCategories.categoryID'}),
         schema=schema
     )
 
@@ -1683,19 +1683,19 @@ def metadataCreator(schema):
     )
 
     skinrSlotConfigurationSlots = Table('skinrSlotConfigurationSlots', metadata,
-        Column('configID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('slotID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('configID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skinrSlotConfigurations.configID'}),
+        Column('slotID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skinrSlots.slotID'}),
         schema=schema
     )
 
     skinrSlotConfigurationShips = Table('skinrSlotConfigurationShips', metadata,
-        Column('configID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('typeID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('configID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skinrSlotConfigurations.configID'}),
+        Column('typeID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         schema=schema
     )
 
     skinrTierThresholds = Table('skinrTierThresholds', metadata,
-        Column('groupID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('groupID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'shipTreeGroups.groupID'}),
         Column('tier',      INTEGER(), primary_key=True, autoincrement=False, nullable=False),
         Column('threshold', INTEGER(), nullable=True),
         schema=schema
@@ -1705,7 +1705,7 @@ def metadataCreator(schema):
         Column('campaignID',       _uuid(),             primary_key=True, nullable=False),
         Column('title',            VARCHAR(length=255), nullable=True),
         Column('subtitle',         UnicodeText(),       nullable=True),
-        Column('factionID',        INTEGER(),           nullable=True),
+        Column('factionID',        INTEGER(),           nullable=True, info={'ref': 'chrFactions.factionID'}),
         Column('targetProgress',   INTEGER(),           nullable=True),
         Column('campaignSet',      VARCHAR(length=100), nullable=True),
         Column('race',             VARCHAR(length=50),  nullable=True),
@@ -1716,31 +1716,31 @@ def metadataCreator(schema):
 
     milCampaignObjectives = Table('milCampaignObjectives', metadata,
         Column('objectiveID',                  _uuid(),             primary_key=True, nullable=False),
-        Column('campaignID',                   _uuid(),             nullable=True, index=True),
+        Column('campaignID',                   _uuid(),             nullable=True, index=True, info={'ref': 'milCampaigns.campaignID'}),
         Column('title',                        VARCHAR(length=255), nullable=True),
         Column('subtitle',                     UnicodeText(),       nullable=True),
         Column('careerPath',                   VARCHAR(length=100), nullable=True),
         Column('targetProgress',               BIGINT(),            nullable=True),
         Column('maxProgressPerParticipant',    BIGINT(),            nullable=True),
-        Column('presentingCharacterID',        BIGINT(),            nullable=True),
-        Column('issuerCorporationID',          INTEGER(),           nullable=True),
+        Column('presentingCharacterID',        BIGINT(),            nullable=True, info={'ref': 'npcCharacters.characterID'}),
+        Column('issuerCorporationID',          INTEGER(),           nullable=True, info={'ref': 'crpNPCCorporations.corporationID'}),
         Column('contributionMethod',           VARCHAR(length=100), nullable=True),
         Column('contributionParameters',       JSON().with_variant(JSONB(), 'postgresql'), nullable=True),
-        Column('requiredEnlistmentFactionID',  INTEGER(),           nullable=True),
+        Column('requiredEnlistmentFactionID',  INTEGER(),           nullable=True, info={'ref': 'chrFactions.factionID'}),
         Column('rewardIskAmount',              FLOAT(),             nullable=True),
         Column('rewardIskInterval',            INTEGER(),           nullable=True),
-        Column('rewardIskCorporationID',       INTEGER(),           nullable=True),
+        Column('rewardIskCorporationID',       INTEGER(),           nullable=True, info={'ref': 'crpNPCCorporations.corporationID'}),
         Column('rewardLpAmount',               FLOAT(),             nullable=True),
         Column('rewardLpInterval',             INTEGER(),           nullable=True),
-        Column('rewardLpCorporationID',        INTEGER(),           nullable=True),
+        Column('rewardLpCorporationID',        INTEGER(),           nullable=True, info={'ref': 'crpNPCCorporations.corporationID'}),
         Column('rewardStandingPercent',        FLOAT(),             nullable=True),
         Column('rewardStandingInterval',       INTEGER(),           nullable=True),
-        Column('rewardStandingFactionID',      INTEGER(),           nullable=True),
+        Column('rewardStandingFactionID',      INTEGER(),           nullable=True, info={'ref': 'chrFactions.factionID'}),
         schema=schema
     )
 
     milCampaignObjContentTags = Table('milCampaignObjContentTags', metadata,
-        Column('objectiveID', _uuid(),             primary_key=True, nullable=False),
+        Column('objectiveID', _uuid(),             primary_key=True, nullable=False, info={'ref': 'milCampaignObjectives.objectiveID'}),
         Column('tag',         VARCHAR(length=100), primary_key=True, nullable=False),
         schema=schema
     )
@@ -1751,7 +1751,7 @@ def metadataCreator(schema):
     # in (campaign/objective ID, annotationKey) order, so it is stable within a build only.
     milCampaignAnnotations = Table('milCampaignAnnotations', metadata,
         Column('annotationID',  INTEGER(),           primary_key=True, autoincrement=False, nullable=False),
-        Column('campaignID',    _uuid(),             nullable=False, index=True),
+        Column('campaignID',    _uuid(),             nullable=False, index=True, info={'ref': 'milCampaigns.campaignID'}),
         Column('annotationKey', VARCHAR(length=100), nullable=False),
         Column('value',         UnicodeText(),       nullable=True),
         schema=schema
@@ -1759,7 +1759,7 @@ def metadataCreator(schema):
 
     milCampaignObjAnnotations = Table('milCampaignObjAnnotations', metadata,
         Column('annotationID',  INTEGER(),           primary_key=True, autoincrement=False, nullable=False),
-        Column('objectiveID',   _uuid(),             nullable=False, index=True),
+        Column('objectiveID',   _uuid(),             nullable=False, index=True, info={'ref': 'milCampaignObjectives.objectiveID'}),
         Column('annotationKey', VARCHAR(length=100), nullable=False),
         Column('value',         UnicodeText(),       nullable=True),
         schema=schema
@@ -1769,7 +1769,7 @@ def metadataCreator(schema):
         Column('operationID',      INTEGER(),          primary_key=True, autoincrement=False, nullable=False),
         Column('name',             VARCHAR(length=255), nullable=True),
         Column('description',      UnicodeText(),       nullable=True),
-        Column('dungeonID',        INTEGER(),           nullable=True),
+        Column('dungeonID',        INTEGER(),           nullable=True, info={'ref': 'dungeons.dungeonID'}),
         Column('anarchyImpact',    INTEGER(),           nullable=True),
         Column('developmentImpact', INTEGER(),          nullable=True),
         Column('infomorphBonus',   INTEGER(),           nullable=True),
@@ -1777,13 +1777,13 @@ def metadataCreator(schema):
     )
 
     sovereigntyUpgrades = Table('sovereigntyUpgrades', metadata,
-        Column('typeID',                 INTEGER(),          primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',                 INTEGER(),          primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('mutuallyExclusiveGroup', VARCHAR(length=100), nullable=True),
         Column('powerAllocation',        INTEGER(),           nullable=True),
         Column('powerProduction',        INTEGER(),           nullable=True),
         Column('workforceAllocation',    INTEGER(),           nullable=True),
         Column('workforceProduction',    INTEGER(),           nullable=True),
-        Column('fuelTypeID',             INTEGER(),           nullable=True),
+        Column('fuelTypeID',             INTEGER(),           nullable=True, info={'ref': 'invTypes.typeID'}),
         Column('fuelHourlyUpkeep',       INTEGER(),           nullable=True),
         Column('fuelStartupCost',        INTEGER(),           nullable=True),
         schema=schema
@@ -1791,7 +1791,7 @@ def metadataCreator(schema):
 
     ramAssemblyLines = Table('ramAssemblyLines', metadata,
         Column('assemblyLineID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('activityID',              INTEGER(), nullable=True),
+        Column('activityID',              INTEGER(), nullable=True, info={'ref': 'ramActivities.activityID'}),
         Column('baseCostMultiplier',      FLOAT(precision=53), nullable=True),
         Column('baseMaterialMultiplier',  FLOAT(precision=53), nullable=True),
         Column('baseTimeMultiplier',      FLOAT(precision=53), nullable=True),
@@ -1801,19 +1801,19 @@ def metadataCreator(schema):
     )
 
     ramAssemblyLineTypeDetailPerTypeList = Table('ramAssemblyLineTypeDetailPerTypeList', metadata,
-        Column('assemblyLineTypeID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('typeListID',           INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('assemblyLineTypeID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'ramAssemblyLineTypes.assemblyLineTypeID', 'note': 'target table is not populated from the current SDE'}),
+        Column('typeListID',           INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'typeListsHeader.typeListID'}),
         Column('materialMultiplier',   FLOAT(precision=53), nullable=True),
         Column('timeMultiplier',       FLOAT(precision=53), nullable=True),
         schema=schema
     )
 
     indModifierSources = Table('indModifierSources', metadata,
-        Column('typeID',            INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',            INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('activityName',      VARCHAR(length=50), primary_key=True, autoincrement=False, nullable=False),
         Column('modifierType',      VARCHAR(length=20), primary_key=True, autoincrement=False, nullable=False),
-        Column('dogmaAttributeID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('filterID',          INTEGER(), nullable=True),
+        Column('dogmaAttributeID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dgmAttributeTypes.attributeID'}),
+        Column('filterID',          INTEGER(), nullable=True, info={'ref': 'indTargetFilters.targetFilterID'}),
         schema=schema
     )
 
@@ -1824,27 +1824,27 @@ def metadataCreator(schema):
     )
 
     indTargetFilterCategories = Table('indTargetFilterCategories', metadata,
-        Column('targetFilterID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('categoryID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('targetFilterID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'indTargetFilters.targetFilterID'}),
+        Column('categoryID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invCategories.categoryID'}),
         schema=schema
     )
 
     indTargetFilterGroups = Table('indTargetFilterGroups', metadata,
-        Column('targetFilterID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('groupID',        INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('targetFilterID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'indTargetFilters.targetFilterID'}),
+        Column('groupID',        INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invGroups.groupID'}),
         schema=schema
     )
 
     staOperationTypes = Table('staOperationTypes', metadata,
-        Column('operationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('raceID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('typeID',      INTEGER(), nullable=True),
+        Column('operationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'staOperations.operationID'}),
+        Column('raceID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'chrRaces.raceID'}),
+        Column('typeID',      INTEGER(), nullable=True, info={'ref': 'invTypes.typeID'}),
         schema=schema
     )
 
     staStandingsRestrictions = Table('staStandingsRestrictions', metadata,
-        Column('typeID',            INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('serviceID',         INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',            INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'chrFactions.factionID', 'note': 'holds the source record id, a factionID'}),
+        Column('serviceID',         INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'staServices.serviceID'}),
         Column('standingRequired',  FLOAT(precision=53), nullable=True),
         schema=schema
     )
@@ -1868,8 +1868,8 @@ def metadataCreator(schema):
     )
 
     crpRoleRoleGroups = Table('crpRoleRoleGroups', metadata,
-        Column('roleID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('roleGroupID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('roleID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpRoles.roleID'}),
+        Column('roleGroupID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'crpRoleGroups.roleGroupID'}),
         schema=schema
     )
 
@@ -1886,17 +1886,17 @@ def metadataCreator(schema):
         Column('disallowInHighSec', Boolean(), nullable=True),
         Column('disallowInLowSec',  Boolean(), nullable=True),
         Column('displayName',       VARCHAR(length=200), nullable=True),
-        Column('iconID',            INTEGER(), nullable=True),
+        Column('iconID',            INTEGER(), nullable=True, info={'ref': 'eveIcons.iconID'}),
         Column('targetMode',        VARCHAR(length=50), nullable=True),
         Column('tooltipText',       UnicodeText(), nullable=True),
-        Column('turretGraphicID',   INTEGER(), nullable=True),
+        Column('turretGraphicID',   INTEGER(), nullable=True, info={'ref': 'eveGraphics.graphicID'}),
         schema=schema
     )
 
     fighterAbilitiesByType = Table('fighterAbilitiesByType', metadata,
-        Column('typeID',             INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',             INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('slotNumber',         INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('abilityID',          INTEGER(), nullable=True),
+        Column('abilityID',          INTEGER(), nullable=True, info={'ref': 'fighterAbilities.abilityID'}),
         Column('cooldownSeconds',    INTEGER(), nullable=True),
         Column('chargeCount',        INTEGER(), nullable=True),
         Column('rearmTimeSeconds',   INTEGER(), nullable=True),
@@ -1906,9 +1906,9 @@ def metadataCreator(schema):
     chrSchools = Table('chrSchools', metadata,
         Column('schoolID',             INTEGER(), primary_key=True, autoincrement=False, nullable=False),
         Column('careerID',             INTEGER(), nullable=True),
-        Column('corporationID',        INTEGER(), nullable=True),
-        Column('iconID',               INTEGER(), nullable=True),
-        Column('raceID',               INTEGER(), nullable=True),
+        Column('corporationID',        INTEGER(), nullable=True, info={'ref': 'crpNPCCorporations.corporationID'}),
+        Column('iconID',               INTEGER(), nullable=True, info={'ref': 'eveIcons.iconID'}),
+        Column('raceID',               INTEGER(), nullable=True, info={'ref': 'chrRaces.raceID'}),
         Column('name',                 VARCHAR(length=100), nullable=True),
         Column('description',          UnicodeText(), nullable=True),
         Column('title',                VARCHAR(length=200), nullable=True),
@@ -1918,51 +1918,51 @@ def metadataCreator(schema):
     )
 
     chrSchoolCareerAgents = Table('chrSchoolCareerAgents', metadata,
-        Column('schoolID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('characterID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('schoolID',    INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'chrSchools.schoolID'}),
+        Column('characterID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'npcCharacters.characterID'}),
         schema=schema
     )
 
     chrSchoolStartingStations = Table('chrSchoolStartingStations', metadata,
-        Column('schoolID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('stationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('schoolID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'chrSchools.schoolID'}),
+        Column('stationID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'staStations.stationID'}),
         schema=schema
     )
 
     chrSchoolMap = Table('chrSchoolMap', metadata,
         Column('id',            INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('schoolID',      INTEGER(), nullable=True),
-        Column('solarSystemID', INTEGER(), nullable=True),
+        Column('schoolID',      INTEGER(), nullable=True, info={'ref': 'chrSchools.schoolID'}),
+        Column('solarSystemID', INTEGER(), nullable=True, info={'ref': 'mapSolarSystems.solarSystemID'}),
         schema=schema
     )
 
     skillPlans = Table('skillPlans', metadata,
         Column('skillPlanID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False),
         Column('careerPathID',  INTEGER(), nullable=True),
-        Column('factionID',     INTEGER(), nullable=True),
+        Column('factionID',     INTEGER(), nullable=True, info={'ref': 'chrFactions.factionID'}),
         Column('internalName',  VARCHAR(length=200), nullable=True),
         Column('name',          VARCHAR(length=200), nullable=True),
         Column('description',   UnicodeText(), nullable=True),
-        Column('npcCorporationDivisionID', INTEGER(), nullable=True),
+        Column('npcCorporationDivisionID', INTEGER(), nullable=True, info={'ref': 'crpNPCDivisions.divisionID'}),
         schema=schema
     )
 
     skillPlanMilestones = Table('skillPlanMilestones', metadata,
-        Column('skillPlanID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('typeID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('skillPlanID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skillPlans.skillPlanID'}),
+        Column('typeID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('level',       INTEGER(), nullable=True),
         schema=schema
     )
 
     skillPlanSkillRequirements = Table('skillPlanSkillRequirements', metadata,
-        Column('skillPlanID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('typeID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('skillPlanID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skillPlans.skillPlanID'}),
+        Column('typeID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('level',       INTEGER(), primary_key=True, autoincrement=False, nullable=False),
         schema=schema
     )
 
     expertSystems = Table('expertSystems', metadata,
-        Column('typeID',        INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',        INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('durationDays',  INTEGER(), nullable=True),
         Column('hidden',        Boolean(), nullable=True),
         Column('internalName',  VARCHAR(length=200), nullable=True),
@@ -1971,38 +1971,38 @@ def metadataCreator(schema):
     )
 
     expertSystemSkillsGranted = Table('expertSystemSkillsGranted', metadata,
-        Column('typeID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('skillTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+        Column('skillTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('level',       INTEGER(), nullable=True),
         schema=schema
     )
 
     expertSystemShipTypes = Table('expertSystemShipTypes', metadata,
-        Column('typeID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('shipTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+        Column('shipTypeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         schema=schema
     )
 
     aplProximityEffects = Table('aplProximityEffects', metadata,
-        Column('typeID',        INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',        INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('delaySeconds',  INTEGER(), nullable=True),
         Column('radius',        FLOAT(precision=53), nullable=True),
         schema=schema
     )
 
     aplProximityEffectDbuffs = Table('aplProximityEffectDbuffs', metadata,
-        Column('typeID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('dbuffID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',   INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+        Column('dbuffID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dbuffCollections.dbuffID'}),
         Column('value',    FLOAT(precision=53), nullable=True),
         schema=schema
     )
 
     proximityTraps = Table('proximityTraps', metadata,
-        Column('typeID',                   INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',                   INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('dbuffDuration',            INTEGER(), nullable=True),
         Column('showPerimeterLights',      Boolean(), nullable=True),
         Column('triggerDelay',             INTEGER(), nullable=True),
-        Column('triggerFilterTypeListID',  INTEGER(), nullable=True),
+        Column('triggerFilterTypeListID',  INTEGER(), nullable=True, info={'ref': 'typeListsHeader.typeListID'}),
         Column('triggerRange',             FLOAT(precision=53), nullable=True),
         Column('forceDecloakDuration',     INTEGER(), nullable=True),
         Column('resetDelay',               INTEGER(), nullable=True),
@@ -2010,7 +2010,7 @@ def metadataCreator(schema):
     )
 
     linkWithShip = Table('linkWithShip', metadata,
-        Column('typeID',                         INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',                         INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('applyPvpFlag',                   Boolean(), nullable=True),
         Column('canRelink',                      Boolean(), nullable=True),
         Column('characterEnergyCost',            FLOAT(precision=53), nullable=True),
@@ -2018,8 +2018,8 @@ def metadataCreator(schema):
         Column('generateCynoInhibitor',          Boolean(), nullable=True),
         Column('keepDbuffDurationOnLinkBreak',   Boolean(), nullable=True),
         Column('linkDuration',                   INTEGER(), nullable=True),
-        Column('linkEffectGraphicIDOverride',    INTEGER(), nullable=True),
-        Column('linkableShipTypeListID',         INTEGER(), nullable=True),
+        Column('linkEffectGraphicIDOverride',    INTEGER(), nullable=True, info={'ref': 'eveGraphics.graphicID'}),
+        Column('linkableShipTypeListID',         INTEGER(), nullable=True, info={'ref': 'typeListsHeader.typeListID'}),
         Column('maxLinkRange',                   FLOAT(precision=53), nullable=True),
         Column('omegaOnly',                      Boolean(), nullable=True),
         Column('solarsystemInterferenceCost',    FLOAT(precision=53), nullable=True),
@@ -2027,14 +2027,14 @@ def metadataCreator(schema):
     )
 
     linkWithShipDbuffs = Table('linkWithShipDbuffs', metadata,
-        Column('typeID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('dbuffID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+        Column('dbuffID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dbuffCollections.dbuffID'}),
         Column('value',   FLOAT(precision=53), nullable=True),
         schema=schema
     )
 
     sysDbuffEmitters = Table('sysDbuffEmitters', metadata,
-        Column('typeID',           INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',           INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('duration',         INTEGER(), nullable=True),
         Column('excludeProtected', Boolean(), nullable=True),
         Column('interval',         INTEGER(), nullable=True),
@@ -2042,22 +2042,22 @@ def metadataCreator(schema):
     )
 
     sysDbuffEmitterDbuffs = Table('sysDbuffEmitterDbuffs', metadata,
-        Column('typeID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('dbuffID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',  INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
+        Column('dbuffID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dbuffCollections.dbuffID'}),
         Column('value',   FLOAT(precision=53), nullable=True),
         schema=schema
     )
 
     sysWideEffects = Table('sysWideEffects', metadata,
-        Column('solarSystemID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('eligibleTypeListID', INTEGER(), nullable=True),
-        Column('environmentTypeID',  INTEGER(), nullable=True),
+        Column('solarSystemID',      INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID', 'note': 'holds a typeID despite the column name'}),
+        Column('eligibleTypeListID', INTEGER(), nullable=True, info={'ref': 'typeListsHeader.typeListID'}),
+        Column('environmentTypeID',  INTEGER(), nullable=True, info={'ref': 'invTypes.typeID'}),
         schema=schema
     )
 
     sysWideEffectDbuffs = Table('sysWideEffectDbuffs', metadata,
-        Column('solarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('dbuffID',       INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('solarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'sysWideEffects.solarSystemID', 'note': 'holds a typeID despite the column name'}),
+        Column('dbuffID',       INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dbuffCollections.dbuffID'}),
         Column('value',         FLOAT(precision=53), nullable=True),
         schema=schema
     )
@@ -2073,28 +2073,28 @@ def metadataCreator(schema):
     )
 
     dbuffItemModifiers = Table('dbuffItemModifiers', metadata,
-        Column('dbuffID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('dogmaAttributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('dbuffID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dbuffCollections.dbuffID'}),
+        Column('dogmaAttributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dgmAttributeTypes.attributeID'}),
         schema=schema
     )
 
     dbuffLocationModifiers = Table('dbuffLocationModifiers', metadata,
-        Column('dbuffID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('dogmaAttributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('dbuffID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dbuffCollections.dbuffID'}),
+        Column('dogmaAttributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dgmAttributeTypes.attributeID'}),
         schema=schema
     )
 
     dbuffLocationGroupModifiers = Table('dbuffLocationGroupModifiers', metadata,
-        Column('dbuffID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('dogmaAttributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('groupID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('dbuffID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dbuffCollections.dbuffID'}),
+        Column('dogmaAttributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dgmAttributeTypes.attributeID'}),
+        Column('groupID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invGroups.groupID'}),
         schema=schema
     )
 
     dbuffLocationRequiredSkillModifiers = Table('dbuffLocationRequiredSkillModifiers', metadata,
-        Column('dbuffID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('dogmaAttributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('skillID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('dbuffID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dbuffCollections.dbuffID'}),
+        Column('dogmaAttributeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'dgmAttributeTypes.attributeID'}),
+        Column('skillID',          INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         schema=schema
     )
 
@@ -2105,7 +2105,7 @@ def metadataCreator(schema):
     )
 
     metenoxMoonDrills = Table('metenoxMoonDrills', metadata,
-        Column('typeID',                    INTEGER(), primary_key=True, autoincrement=False, nullable=False),
+        Column('typeID',                    INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
         Column('miningCycleTime',           INTEGER(), nullable=True),
         Column('miningEfficiency',          FLOAT(precision=53), nullable=True),
         Column('reagentsConsumedPerCycle',  INTEGER(), nullable=True),
@@ -2120,9 +2120,9 @@ def metadataCreator(schema):
     )
 
     skinrSkinSlotToMaterial = Table('skinrSkinSlotToMaterial', metadata,
-        Column('typeID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('slotID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False),
-        Column('materialID', INTEGER(), nullable=True),
+        Column('typeID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'chrFactions.factionID', 'note': 'holds factionID despite the column name'}),
+        Column('slotID',     INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'skinrSlots.slotID'}),
+        Column('materialID', INTEGER(), nullable=True, info={'ref': 'skinMaterials.skinMaterialID'}),
         schema=schema
     )
 
