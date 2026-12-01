@@ -136,12 +136,15 @@ set_changed_files() {
 
 # Check source_relationships.yaml against freshly fetched SDE files. A mismatch
 # (CCP renamed or added a field) only means the docs need updating, so warn
-# and carry on rather than block the publish.
+# and carry on rather than block the publish; the Discord notification
+# repeats the problems (RELATIONSHIPS_STALE) so they get seen.
+RELATIONSHIPS_STALE=""
 check_relationships() {
     local out
     if ! out=$(python3 "$SCRIPT_DIR/check_relationships.py" "$1" 2>&1); then
         log "WARNING: source_relationships.yaml is out of date with the SDE:"
         while IFS= read -r line; do log "  $line"; done <<< "$out"
+        RELATIONSHIPS_STALE="$out"
     fi
 }
 
@@ -501,6 +504,21 @@ p = json.loads(sys.stdin.read())
 p['embeds'][0]['fields'].append({'name': 'File diff', 'value': sys.argv[1]})
 print(json.dumps(p))
 " "$_DIFF_LINKS" <<< "$PAYLOAD")
+    fi
+    if [ -n "$RELATIONSHIPS_STALE" ]; then
+        PAYLOAD=$(python3 -c "
+import json, sys
+p = json.loads(sys.stdin.read())
+lines, value = sys.argv[1].splitlines(), ''
+for i, line in enumerate(lines):  # Discord caps a field value at 1024 characters
+    more = '\\n...and {} more'.format(len(lines) - i)
+    if len(value) + len(line) + 1 + len(more) > 1024:
+        value += more
+        break
+    value += ('\\n' if value else '') + line
+p['embeds'][0]['fields'].append({'name': 'source_relationships.yaml out of date', 'value': value})
+print(json.dumps(p))
+" "$RELATIONSHIPS_STALE" <<< "$PAYLOAD")
     fi
     if [ -n "${DISCORD_COMMENT:-}" ]; then
         PAYLOAD=$(python3 -c "

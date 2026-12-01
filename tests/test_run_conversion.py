@@ -36,7 +36,7 @@ elif name == 'sde_changes.py':
     print('Build changes summary')
 elif name == 'check_relationships.py':
     if os.path.exists({stale!r}):
-        print('path gone from the source: types.groupID')
+        print(open({stale!r}).read(), end='')
         sys.exit(1)
 elif name == 'mysql':
     if '-N' in args:
@@ -419,11 +419,28 @@ def test_relationships_are_checked_against_each_fetch(box):
 
 
 def test_stale_relationships_warn_but_still_publish(box):
-    box.stale_flag.touch()
+    box.stale_flag.write_text('path gone from the source: types.groupID\nnew ID field, add it to links or not_links: types.x\n')
     r, calls, discord = box.run()
     assert 'WARNING: source_relationships.yaml is out of date' in r.stdout
     assert 'path gone from the source: types.groupID' in r.stdout
-    assert len(called(calls, 'Load.py')) == len(TARGETS) and len(discord) == 1
+    assert len(called(calls, 'Load.py')) == len(TARGETS)
+    [payload] = discord
+    assert fields(payload)['source_relationships.yaml out of date'] == \
+        'path gone from the source: types.groupID\nnew ID field, add it to links or not_links: types.x'
+
+
+def test_long_relationships_report_is_cut_to_discords_field_limit(box):
+    box.stale_flag.write_text(''.join(f'path gone from the source: types.field{i:03}\n' for i in range(100)))
+    _, _, [payload] = box.run()
+    value = fields(payload)['source_relationships.yaml out of date']
+    assert len(value) <= 1024
+    shown = value.count('path gone')
+    assert value.endswith(f'...and {100 - shown} more') and shown > 10
+
+
+def test_up_to_date_relationships_add_no_discord_field(box):
+    _, _, [payload] = box.run()
+    assert 'source_relationships.yaml out of date' not in fields(payload)
 
 
 def test_preview_checks_relationships_against_the_preview_files(box):
