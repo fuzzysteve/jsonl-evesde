@@ -4,7 +4,8 @@ The real script and fetch_sde.py are copied into a temp dir with a generated
 run-conversion.cfg pointing everything (SDE dir, output, web root, venv) inside
 it and at a local fake of the SDE API. Everything with side effects is a stub
 that records how it was called: Load.py, export_csv.py, cleanup_builds.py and
-sde_changes.py and check_relationships.py next to the script, and mysql, mysqldump, pg_dump, docker and
+sde_changes.py, check_relationships.py and export_relationships.py
+next to the script, and mysql, mysqldump, pg_dump, docker and
 curl on PATH. Nothing touches a real database, the real web root or Discord.
 """
 import json
@@ -34,6 +35,10 @@ if name == 'Load.py':
         open({sqlite!r}, 'w').write('db')
 elif name == 'sde_changes.py':
     print('Build changes summary')
+elif name == 'export_relationships.py':
+    if os.path.exists({export_fail!r}):
+        sys.exit('export_relationships.py: simulated failure')
+    open(os.path.join(args[0], 'llms.txt'), 'w').write('llms')
 elif name == 'check_relationships.py':
     if os.path.exists({stale!r}):
         print(open({stale!r}).read(), end='')
@@ -72,14 +77,16 @@ class Sandbox:
         self.payloads = root / 'discord.jsonl'
         self.fail_flag = root / 'FAIL_LOAD'
         self.stale_flag = root / 'STALE_RELATIONSHIPS'
+        self.export_fail_flag = root / 'FAIL_EXPORT_RELATIONSHIPS'
         for d in (self.app, self.bin, self.files, self.web, root / 'out', root / 'venv' / 'bin'):
             d.mkdir(parents=True)
         for f in ('run-conversion.sh', 'fetch_sde.py', 'discord-notification.json'):
             shutil.copy(os.path.join(REPO, f), self.app / f)
         stub = STUB.format(python=sys.executable, log=str(self.log), fail=str(self.fail_flag),
                            sqlite=str(root / 'eve.db'), payloads=str(self.payloads),
-                           stale=str(self.stale_flag))
-        for name in ('Load.py', 'export_csv.py', 'cleanup_builds.py', 'sde_changes.py', 'check_relationships.py'):
+                           stale=str(self.stale_flag), export_fail=str(self.export_fail_flag))
+        for name in ('Load.py', 'export_csv.py', 'cleanup_builds.py', 'sde_changes.py', 'check_relationships.py',
+                     'export_relationships.py'):
             (self.app / name).write_text(stub)
         for name in ('mysql', 'mysqldump', 'pg_dump', 'docker', 'curl'):
             (self.bin / name).write_text(stub)
@@ -447,3 +454,20 @@ def test_preview_checks_relationships_against_the_preview_files(box):
     r, calls, _ = box.run('--preview', box.api.index_url)
     [check] = called(calls, 'check_relationships.py')
     assert check['args'] == [f'{box.files}-preview']
+
+
+def test_relationship_docs_are_published_with_the_build(box):
+    _, calls, _ = box.run()
+    [export] = called(calls, 'export_relationships.py')
+    build_dir = box.published_dir()
+    assert export['args'] == [str(build_dir), 'https://example.invalid/dump', '1000']
+    llms = box.web / 'llms.txt'
+    assert llms.is_symlink() and os.readlink(llms) == str(build_dir / 'llms.txt')
+    assert llms.read_text() == 'llms'
+
+
+def test_failed_relationship_export_warns_but_still_publishes(box):
+    box.export_fail_flag.touch()
+    r, calls, discord = box.run()
+    assert 'WARNING: export_relationships.py failed' in r.stdout
+    assert box.last_build() == '1000' and len(discord) == 1

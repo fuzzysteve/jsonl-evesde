@@ -47,3 +47,36 @@ SRC = os.environ.get('SDE_SOURCE')
 @pytest.mark.skipif(not (SRC and os.path.isdir(SRC)), reason='set SDE_SOURCE to a directory of SDE *.jsonl files')
 def test_matches_real_sde():
     assert cr.problems(SRC) == []
+
+
+def test_export_writes_consistent_docs(tmp_path):
+    import json
+    import re
+    import export_relationships
+
+    export_relationships.main(str(tmp_path), 'https://example.invalid/dump/', '1234')
+    refs = [(t.name, c.name, c.info['ref']) for t in metadataCreator(None).sorted_tables
+            for c in t.columns if 'ref' in c.info]
+
+    rel = json.loads((tmp_path / 'relationships.json').read_text())
+    assert len(rel) == len(refs)
+    assert {'from': 'sysWideEffects.solarSystemID', 'to': 'invTypes.typeID',
+            'note': 'holds a typeID despite the column name'} in rel
+
+    dbml = (tmp_path / 'schema.dbml').read_text()
+    declared = {}
+    for m in re.finditer(r'^Table "(\w+)" \{\n(.*?)^\}', dbml, re.M | re.S):
+        declared[m.group(1)] = set(re.findall(r'^  "(\w+)" ', m.group(2), re.M))
+    found = re.findall(r'^Ref: "(\w+)"\."(\w+)" > "(\w+)"\."(\w+)"$', dbml, re.M)
+    assert len(found) == len(refs)
+    assert all(c in declared[t] and rc in declared[rt] for t, c, rt, rc in found)
+    assert '    ("agentID", "typeID") [pk]' in dbml           # composite key as an index
+
+    md = (tmp_path / 'SCHEMA.md').read_text()
+    assert '(build 1234)' in md
+    assert '- `sysWideEffects.solarSystemID` → `invTypes.typeID` (holds a typeID despite the column name)' in md
+
+    llms = (tmp_path / 'llms.txt').read_text()
+    assert '(https://example.invalid/dump/latest/SCHEMA.md)' in llms
+    assert '(https://example.invalid/dump/latest-sqlite.db.gz)' in llms
+    assert (tmp_path / 'source_relationships.yaml').read_text() == open(cr.REL_FILE).read()

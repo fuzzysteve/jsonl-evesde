@@ -425,6 +425,11 @@ ls -lh "$OUTPUT_DIR"/*_${LATEST_BUILD}_${TIMESTAMP}*
 mkdir -p "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}/"
 mv "$OUTPUT_DIR"/*_${LATEST_BUILD}_${TIMESTAMP}* "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}/"
 write_sde_diff "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}"
+# Schema relationship docs (SCHEMA.md, schema.dbml, ...) and llms.txt. Docs
+# only, so a failure warns rather than stopping the publish.
+if ! python3 "$SCRIPT_DIR/export_relationships.py" "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}" "$WEB_ROOT_URL" "$LATEST_BUILD"; then
+    log "WARNING: export_relationships.py failed; this build has no relationship docs"
+fi
 
 rm -f "$WEB_ROOT/latest-mysql.sql.gz"
 rm -f "$WEB_ROOT/latest-mssql.bak"
@@ -432,6 +437,7 @@ rm -f "$WEB_ROOT/latest"
 rm -f "$WEB_ROOT/latest-sqlite.db.gz"
 rm -f "$WEB_ROOT/latest-postgres.pgdump"
 rm -f "$WEB_ROOT/latest-postgresschema.pgdump"
+rm -f "$WEB_ROOT/llms.txt"
 
 ln -s "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}" "$WEB_ROOT/latest"
 ln -s "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}/sdeyaml_mysql_${LATEST_BUILD}_${TIMESTAMP}.sql.gz"     "$WEB_ROOT/latest-mysql.sql.gz"
@@ -439,6 +445,7 @@ ln -s "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}/sdeyaml_mssql_${LATEST_BUILD}_${TI
 ln -s "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}/sdeyaml_postgres_${LATEST_BUILD}_${TIMESTAMP}.pgdump"  "$WEB_ROOT/latest-postgres.pgdump"
 ln -s "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}/sdeyaml_postgresschema_${LATEST_BUILD}_${TIMESTAMP}.pgdump" "$WEB_ROOT/latest-postgresschema.pgdump"
 ln -s "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}/eve_${LATEST_BUILD}_${TIMESTAMP}.db.gz"                "$WEB_ROOT/latest-sqlite.db.gz"
+ln -s "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}/llms.txt"                                       "$WEB_ROOT/llms.txt"
 
 chmod a+r "$WEB_ROOT/${LATEST_BUILD}_${TIMESTAMP}/sdeyaml_mssql_${LATEST_BUILD}_${TIMESTAMP}.bak"
 

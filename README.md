@@ -93,7 +93,10 @@ This variable is set automatically by `run-conversion.sh`; you rarely need to se
 5. Runs `Load.py` for each database target
 6. Exports compressed dumps and places them under `WEB_ROOT`
    - plus `sde-changes.txt` (per-file summary) and `sde-changes.diff.gz` (unified diff of the source JSONL) against the last *published* release, so changes from releases that were skipped or failed are included. The Discord post links both. The first run has no base yet (`.last_sde_commit`), so it has no diff.
-7. Updates `latest-*` symlinks and generates md5sums
+7. Writes the relationship docs into the build directory (`export_relationships.py`; see below) and links `llms.txt` at the web root
+8. Updates `latest-*` symlinks and generates md5sums
+
+After fetching, it also checks `source_relationships.yaml` against the new files (`check_relationships.py`). Problems are logged and listed in the Discord post, but don't stop the publish.
 
 Run it manually:
 
@@ -112,6 +115,15 @@ The script uses `flock` to prevent concurrent runs. It expects `run-conversion.c
 ```
 0 */4 * * * /home/scripts/jsonl-evesde/run-conversion.sh >> /var/log/sde-conversion.log 2>&1
 ```
+
+## Relationships
+
+The databases declare no foreign keys, so how the tables link is documented separately:
+
+- `tableloader/tables.py`: each reference column carries `info={'ref': 'table.column'}` (plus a `note` where the column name misleads, e.g. `sysWideEffects.solarSystemID` holds a typeID). `info` never reaches the DDL.
+- `source_relationships.yaml`: the same for CCP's JSONL source files, including nested paths like `dogmaAttributes[].attributeID`.
+
+Each build directory gets `SCHEMA.md` (per table: key, joins, and what references it), `relationships.json`, `schema.dbml` (paste into dbdiagram.io for an ER diagram), `source_relationships.yaml`, and `llms.txt`, an index for LLMs that the web root links to the latest copy of. `tests/test_relationships.py` keeps the annotations and the YAML consistent; with `SDE_SOURCE=/opt/sde/files` set it also checks the YAML against real SDE files.
 
 ## Tests
 
@@ -146,6 +158,9 @@ run-conversion.cfg             # pipeline credentials/paths (git-ignored)
 run-conversion.cfg-example     # template
 export_csv.py                  # exports tables to CSV (called by run-conversion.sh)
 cleanup_builds.py              # removes old web-root build directories
+export_relationships.py        # writes SCHEMA.md, schema.dbml, relationships.json, llms.txt
+check_relationships.py         # checks source_relationships.yaml against SDE files
+source_relationships.yaml      # how the JSONL source files link
 tableloader/
   tables.py                    # SQLAlchemy Table definitions (all schemas)
   tableFunctions/
