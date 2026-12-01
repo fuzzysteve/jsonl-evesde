@@ -123,7 +123,7 @@ The databases declare no foreign keys, so how the tables link is documented sepa
 - `tableloader/tables.py`: each reference column carries `info={'ref': 'table.column'}` (plus a `note` where the column name misleads, e.g. `sysWideEffects.solarSystemID` holds a typeID). `info` never reaches the DDL.
 - `source_relationships.yaml`: the same for CCP's JSONL source files, including nested paths like `dogmaAttributes[].attributeID`.
 
-Each build directory gets `SCHEMA.md` (per table: key, joins, and what references it), `relationships.json`, `schema.dbml` (paste into dbdiagram.io for an ER diagram), `source_relationships.yaml`, and `llms.txt`, an index for LLMs that the web root links to the latest copy of. `tests/test_relationships.py` keeps the annotations and the YAML consistent; with `SDE_SOURCE=/opt/sde/files` set it also checks the YAML against real SDE files.
+Each build directory gets `SCHEMA.md` (per table: key, joins, and what references it), `relationships.json`, `schema.dbml` (paste into dbdiagram.io for an ER diagram), `source_relationships.yaml`, and `llms.txt`, an index for LLMs that the web root links to the latest copy of. [`docs/SCHEMA.md`](docs/SCHEMA.md) has the same links as Mermaid diagrams, one per area, which GitHub renders; after changing a ref in `tables.py`, regenerate it with `.venv/bin/python export_relationships.py --repo-docs`. `tests/test_relationships.py` keeps the annotations, the diagrams and the YAML consistent; with `SDE_SOURCE=/opt/sde/files` set it also checks the YAML against real SDE files.
 
 ## Tests
 
@@ -161,6 +161,7 @@ cleanup_builds.py              # removes old web-root build directories
 export_relationships.py        # writes SCHEMA.md, schema.dbml, relationships.json, llms.txt
 check_relationships.py         # checks source_relationships.yaml against SDE files
 source_relationships.yaml      # how the JSONL source files link
+docs/SCHEMA.md                 # Mermaid diagrams of the table links (generated)
 tableloader/
   tables.py                    # SQLAlchemy Table definitions (all schemas)
   tableFunctions/

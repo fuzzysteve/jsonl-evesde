@@ -80,3 +80,16 @@ def test_export_writes_consistent_docs(tmp_path):
     assert '(https://example.invalid/dump/latest/SCHEMA.md)' in llms
     assert '(https://example.invalid/dump/latest-sqlite.db.gz)' in llms
     assert (tmp_path / 'source_relationships.yaml').read_text() == open(cr.REL_FILE).read()
+
+
+def test_repo_mermaid_docs_are_current():
+    import export_relationships as er
+    with open(er.DOCS_FILE) as fh:
+        assert fh.read() == er.mermaid_md(metadataCreator(None)), \
+            'docs/SCHEMA.md is stale: run .venv/bin/python export_relationships.py --repo-docs'
+
+
+def test_every_table_has_a_diagram_area():
+    import export_relationships as er
+    assert [t for t in metadataCreator(None).tables if er.area_of(t) == 'Other'] == [], \
+        'add the new table prefix to AREAS in export_relationships.py'
