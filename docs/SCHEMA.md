@@ -90,7 +90,7 @@ erDiagram
     invTraits {
         INTEGER traitID PK
         INTEGER typeID FK
-        INTEGER skillID FK
+        INTEGER skillID FK "-1 marks a role bonus and -2 a misc bonus, with no skill"
         INTEGER unitID FK
     }
     invTypeMaterials {
@@ -113,7 +113,7 @@ erDiagram
         INTEGER marketGroupID FK
         INTEGER iconID FK
         INTEGER graphicID FK
-        INTEGER factionID FK
+        INTEGER factionID FK "usually a factionID, but some NPC types carry an NPC corporationID (crpNPCCorporations) instead"
         INTEGER shipTreeGroupID FK
     }
     invUniqueNames {
@@ -415,32 +415,32 @@ erDiagram
     }
     industryActivity {
         INTEGER typeID PK, FK
-        INTEGER activityID PK, FK
+        INTEGER activityID PK, FK "reactions are activityID 11 here, but ramActivities lists Reactions as 9"
     }
     industryActivityMaterials {
         INTEGER typeID FK
-        INTEGER activityID FK
+        INTEGER activityID FK "reactions are activityID 11 here, but ramActivities lists Reactions as 9"
         INTEGER materialTypeID FK
     }
     industryActivityProbabilities {
         INTEGER typeID FK
-        INTEGER activityID FK
+        INTEGER activityID FK "reactions are activityID 11 here, but ramActivities lists Reactions as 9"
         INTEGER productTypeID FK
     }
     industryActivityProducts {
         INTEGER typeID FK
-        INTEGER activityID FK
+        INTEGER activityID FK "reactions are activityID 11 here, but ramActivities lists Reactions as 9"
         INTEGER productTypeID FK
     }
     industryActivityRaces {
         INTEGER typeID FK
-        INTEGER activityID FK
+        INTEGER activityID FK "reactions are activityID 11 here, but ramActivities lists Reactions as 9"
         INTEGER productTypeID FK
         INTEGER raceID FK
     }
     industryActivitySkills {
         INTEGER typeID FK
-        INTEGER activityID FK
+        INTEGER activityID FK "reactions are activityID 11 here, but ramActivities lists Reactions as 9"
         INTEGER skillID FK
     }
     industryBlueprints {
@@ -607,7 +607,7 @@ erDiagram
     mapSolarSystemDisallowedAnchors {
         INTEGER solarSystemID PK, FK
         VARCHAR anchorType PK
-        INTEGER anchorID PK, FK "groupID of the structure that cannot anchor"
+        INTEGER anchorID PK, FK "a categoryID when anchorType = 'category', a groupID (invGroups) when anchorType = 'group'"
     }
     mapSolarSystemJumps {
         INTEGER fromRegionID FK
@@ -653,7 +653,7 @@ erDiagram
     mapSecondarySuns }o--|| invTypes : "typeID"
     mapSecondarySuns }o--|| invTypes : "effectBeaconTypeID"
     mapSolarSystemDisallowedAnchors }o--|| mapSolarSystems : "solarSystemID"
-    mapSolarSystemDisallowedAnchors }o--|| invGroups : "anchorID"
+    mapSolarSystemDisallowedAnchors }o--|| invCategories : "anchorID"
     mapSolarSystemJumps }o--|| mapRegions : "fromRegionID"
     mapSolarSystemJumps }o--|| mapConstellations : "fromConstellationID"
     mapSolarSystemJumps }o--|| mapSolarSystems : "fromSolarSystemID"
@@ -862,7 +862,7 @@ erDiagram
         INTEGER solarSystemID FK
         INTEGER factionID FK
         INTEGER iconID FK
-        INTEGER ceoID FK
+        INTEGER ceoID FK "1 means no CEO"
         INTEGER mainActivityID FK
         INTEGER secondaryActivityID FK
     }

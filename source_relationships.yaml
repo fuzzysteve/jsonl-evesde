@@ -438,7 +438,9 @@ npcCorporations:
   key: corporationID
   links:
     allowedMemberRaces[]: races.raceID
-    ceoID: npcCharacters.characterID
+    ceoID:
+      ref: npcCharacters.characterID
+      note: 1 means no CEO
     corporationTrades[].typeID: types.typeID
     divisions[].divisionID: npcCorporationDivisions.divisionID
     divisions[].leaderID: npcCharacters.characterID
@@ -661,7 +663,11 @@ typeMaterials:
 types:
   key: typeID
   links:
-    factionID: factions.factionID
+    factionID:
+      ref:
+      - factions.factionID
+      - npcCorporations.corporationID
+      note: usually a factionID, but some NPC types carry an NPC corporationID instead
     graphicID: graphics.graphicID
     groupID: groups.groupID
     iconID: icons.iconID

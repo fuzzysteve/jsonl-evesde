@@ -276,7 +276,7 @@ def metadataCreator(schema):
             Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('corporationName', VARCHAR(length=100)),
             Column('tickerName', VARCHAR(length=10), nullable=True),
-            Column('ceoID', INTEGER(), info={'ref': 'npcCharacters.characterID'}),
+            Column('ceoID', INTEGER(), info={'ref': 'npcCharacters.characterID', 'note': '1 means no CEO'}),
             Column('mainActivityID', INTEGER(), info={'ref': 'crpActivities.activityID'}),
             Column('secondaryActivityID', INTEGER(), info={'ref': 'crpActivities.activityID'}),
             Column('taxRate', FLOAT(precision=53)),
@@ -500,7 +500,7 @@ def metadataCreator(schema):
 
     industryActivity =  Table('industryActivity', metadata,
             Column('typeID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invTypes.typeID'}),
-            Column('activityID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True, info={'ref': 'ramActivities.activityID'}),
+            Column('activityID', INTEGER(), primary_key=True, autoincrement=False, nullable=False,index=True, info={'ref': 'ramActivities.activityID', 'note': 'reactions are activityID 11 here, but ramActivities lists Reactions as 9'}),
             Column('time', INTEGER()),
             schema=schema
     )
@@ -508,7 +508,7 @@ def metadataCreator(schema):
 
     industryActivityMaterials =  Table('industryActivityMaterials', metadata,
             Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
-            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID', 'note': 'reactions are activityID 11 here, but ramActivities lists Reactions as 9'}),
             Column('materialTypeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
             Column('quantity', INTEGER()),
             schema=schema
@@ -518,7 +518,7 @@ def metadataCreator(schema):
 
     industryActivityProbabilities =  Table('industryActivityProbabilities', metadata,
             Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
-            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID', 'note': 'reactions are activityID 11 here, but ramActivities lists Reactions as 9'}),
             Column('productTypeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
             Column('probability', DECIMAL(precision=3, scale=2)),
             schema=schema
@@ -529,7 +529,7 @@ def metadataCreator(schema):
 
     industryActivityProducts =  Table('industryActivityProducts', metadata,
             Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
-            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID', 'note': 'reactions are activityID 11 here, but ramActivities lists Reactions as 9'}),
             Column('productTypeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
             Column('quantity', INTEGER()),
             schema=schema
@@ -540,7 +540,7 @@ def metadataCreator(schema):
 
     industryActivityRaces =  Table('industryActivityRaces', metadata,
             Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
-            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID', 'note': 'reactions are activityID 11 here, but ramActivities lists Reactions as 9'}),
             Column('productTypeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
             Column('raceID', INTEGER(), info={'ref': 'chrRaces.raceID'}),
             schema=schema
@@ -551,7 +551,7 @@ def metadataCreator(schema):
 
     industryActivitySkills =  Table('industryActivitySkills', metadata,
             Column('typeID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
-            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID'}),
+            Column('activityID', INTEGER(), info={'ref': 'ramActivities.activityID', 'note': 'reactions are activityID 11 here, but ramActivities lists Reactions as 9'}),
             Column('skillID', INTEGER(),index=True, info={'ref': 'invTypes.typeID'}),
             Column('level', INTEGER()),
             schema=schema
@@ -713,7 +713,7 @@ def metadataCreator(schema):
     invTraits =  Table('invTraits', metadata,
             Column('traitID', INTEGER(), primary_key=True, autoincrement=True, nullable=False),
             Column('typeID', INTEGER(), info={'ref': 'invTypes.typeID'}),
-            Column('skillID', INTEGER(), info={'ref': 'invTypes.typeID'}),
+            Column('skillID', INTEGER(), info={'ref': 'invTypes.typeID', 'note': '-1 marks a role bonus and -2 a misc bonus, with no skill'}),
             Column('bonus', FLOAT()),
             Column('bonusText',UnicodeText()),
             Column('unitID', INTEGER(), info={'ref': 'eveUnits.unitID'}),
@@ -771,7 +771,7 @@ def metadataCreator(schema):
             Column('iconID', INTEGER(), info={'ref': 'eveIcons.iconID'}),
             Column('soundID', INTEGER()),
             Column('graphicID', INTEGER(), info={'ref': 'eveGraphics.graphicID'}),
-            Column('factionID', INTEGER(), info={'ref': 'chrFactions.factionID'}),
+            Column('factionID', INTEGER(), info={'ref': 'chrFactions.factionID', 'note': 'usually a factionID, but some NPC types carry an NPC corporationID (crpNPCCorporations) instead'}),
             Column('metaLevel', INTEGER()),
             Column('techLevel', INTEGER()),
             Column('shipTreeGroupID', INTEGER(), info={'ref': 'shipTreeGroups.groupID'}),
@@ -1015,7 +1015,7 @@ def metadataCreator(schema):
     mapSolarSystemDisallowedAnchors =  Table('mapSolarSystemDisallowedAnchors', metadata,
             Column('solarSystemID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'mapSolarSystems.solarSystemID'}),
             Column('anchorType', VARCHAR(length=8), primary_key=True, autoincrement=False, nullable=False),
-            Column('anchorID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invGroups.groupID', 'note': 'groupID of the structure that cannot anchor'}),
+            Column('anchorID', INTEGER(), primary_key=True, autoincrement=False, nullable=False, info={'ref': 'invCategories.categoryID', 'note': "a categoryID when anchorType = 'category', a groupID (invGroups) when anchorType = 'group'"}),
             schema=schema
     )
 
