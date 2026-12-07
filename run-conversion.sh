@@ -270,13 +270,15 @@ start_mssql() {
 
     # Accepting connections isn't enough: user databases are still recovering
     # for a moment after that, and a login whose default database is $MSSQL_DB
-    # fails until it is ONLINE (error 18456 state 38).
+    # fails until it is ONLINE (error 18456 state 38). DATABASEPROPERTYEX can
+    # already say ONLINE before startup reaches the database, so open it the
+    # same way the loader's login does (-d) instead of asking about it.
     log "Waiting for MSSQL to be ready..."
     for i in $(seq 1 60); do
         if docker exec "$MSSQL_CONTAINER" \
             /opt/mssql-tools18/bin/sqlcmd \
             -S localhost -U SA -P "$MSSQL_SA_PASS" -C -b \
-            -Q "IF ISNULL(CONVERT(nvarchar(60), DATABASEPROPERTYEX(N'${MSSQL_DB}', 'Status')), '') <> 'ONLINE' RAISERROR('${MSSQL_DB} not online', 16, 1)" \
+            -d "$MSSQL_DB" -Q "SELECT 1" \
             > /dev/null 2>&1; then
             log "MSSQL ready after ${i}s"
             return 0
@@ -302,6 +304,9 @@ log "Compressing SQLite database"
 gzip -k -f "$SQLITE_FILE"
 mv "${SQLITE_FILE}.gz" "$OUTPUT_DIR/eve_${LATEST_BUILD}_${TIMESTAMP}.db.gz"
 log "SQLite done -> $OUTPUT_DIR/eve_${LATEST_BUILD}_${TIMESTAMP}.db.gz"
+
+# Started here rather than just before its load, to give it time to settle
+start_mssql
 
 # ---------------------------------------------------------------------------
 # MySQL
@@ -350,10 +355,8 @@ PGPASSWORD="$PG_PASS" pg_dump \
 log "PostgreSQL schema done -> $OUTPUT_DIR/sdeyaml_postgresschema_${LATEST_BUILD}_${TIMESTAMP}.pgdump"
 
 # ---------------------------------------------------------------------------
-# MSSQL
+# MSSQL (container started before MySQL so it has settled by now)
 # ---------------------------------------------------------------------------
-start_mssql
-
 log "=== Loading MSSQL ==="
 python3 "$SCRIPT_DIR/Load.py" mssql
 

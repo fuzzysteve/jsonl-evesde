@@ -471,3 +471,11 @@ def test_failed_relationship_export_warns_but_still_publishes(box):
     r, calls, discord = box.run()
     assert 'WARNING: export_relationships.py failed' in r.stdout
     assert box.last_build() == '1000' and len(discord) == 1
+
+
+def test_mssql_readiness_probe_opens_the_database(box):
+    # The status property can say ONLINE before startup reaches the database,
+    # so only actually opening it (as the loader's login does) proves it's ready.
+    r, calls, discord = box.run()
+    probe = next(c['args'] for c in called(calls, 'docker') if 'SELECT 1' in c['args'])
+    assert probe[probe.index('-d') + 1] == 'evesde'
